@@ -1666,13 +1666,17 @@
 .result-combo { display: flex; justify-content: center; gap: 12px; }
 .stage-popup__combo { font-weight: 900; }
 
-/* いろちがい: もとの装備を もっていないときの かぎ表示 */
-.shop-item__locked {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--color-muted);
+/* いろちがい: いちばん強い もとの装備を買うまでの ないしょ表示 */
+.shop-teaser {
+  grid-column: 1 / -1;
+  padding: 16px 20px;
+  border: 3px dashed var(--color-primary-dark);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 16px;
   font-weight: 900;
+  text-align: center;
 }
 
 /* エンドレス: ゆうしゃの HP バーの 下に コンボを出す */

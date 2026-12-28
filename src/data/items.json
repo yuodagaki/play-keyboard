@@ -67,82 +67,91 @@
       "id": "wooden_alt",
       "base": "wooden",
       "name": "あおい木の剣",
-      "atk": 2,
-      "cost": 1500,
+      "atk": 10,
+      "cost": 1650,
       "tint": "hue-rotate(190deg) saturate(1.4)",
-      "desc": "いろちがいで ちょっとつよい！こうげき +2"
+      "desc": "いろちがいの つよい剣！こうげき +10",
+      "unlockAfter": "magnum"
     },
     {
       "id": "iron_alt",
       "base": "iron",
       "name": "オレンジの鉄の剣",
-      "atk": 3,
-      "cost": 800,
+      "atk": 11,
+      "cost": 1950,
       "tint": "sepia(1) saturate(5) hue-rotate(-30deg)",
-      "desc": "いろちがいで ちょっとつよい！こうげき +3"
+      "desc": "いろちがいの つよい剣！こうげき +11",
+      "unlockAfter": "magnum"
     },
     {
       "id": "flame_alt",
       "base": "flame",
       "name": "あおい炎の剣",
-      "atk": 4,
-      "cost": 3300,
+      "atk": 12,
+      "cost": 2350,
       "tint": "hue-rotate(190deg) saturate(1.3)",
-      "desc": "いろちがいで ちょっとつよい！こうげき +4"
+      "desc": "いろちがいの つよい剣！こうげき +12",
+      "unlockAfter": "magnum"
     },
     {
       "id": "thunder_alt",
       "base": "thunder",
       "name": "ももいろのかみなりの剣",
-      "atk": 5,
-      "cost": 3700,
+      "atk": 13,
+      "cost": 2850,
       "tint": "hue-rotate(250deg) saturate(1.3)",
-      "desc": "いろちがいで ちょっとつよい！こうげき +5"
+      "desc": "いろちがいの つよい剣！こうげき +13",
+      "unlockAfter": "magnum"
     },
     {
       "id": "ice_alt",
       "base": "ice",
       "name": "みどりのこおりの剣",
-      "atk": 6,
-      "cost": 4000,
+      "atk": 14,
+      "cost": 3400,
       "tint": "hue-rotate(-90deg) saturate(1.3)",
-      "desc": "いろちがいで ちょっとつよい！こうげき +6"
+      "desc": "いろちがいの つよい剣！こうげき +14",
+      "unlockAfter": "magnum"
     },
     {
       "id": "dragon_alt",
       "base": "dragon",
       "name": "むらさきのりゅうの剣",
-      "atk": 7,
-      "cost": 4500,
+      "atk": 15,
+      "cost": 4050,
       "tint": "hue-rotate(150deg) saturate(1.2)",
-      "desc": "いろちがいで ちょっとつよい！こうげき +7"
+      "desc": "いろちがいの つよい剣！こうげき +15",
+      "unlockAfter": "magnum"
     },
     {
       "id": "legendary_alt",
       "base": "legendary",
       "name": "くろいでんせつの剣",
-      "atk": 8,
+      "atk": 16,
       "cost": 4900,
       "tint": "brightness(0.55) saturate(1.4) hue-rotate(200deg)",
-      "desc": "いろちがいで ちょっとつよい！こうげき +8"
+      "desc": "いろちがいの つよい剣！こうげき +16",
+      "unlockAfter": "magnum"
     },
     {
       "id": "lightsaber_alt",
       "base": "lightsaber",
       "name": "ももいろのライトセイバー",
-      "atk": 9,
-      "cost": 5350,
+      "atk": 17,
+      "cost": 5850,
       "tint": "hue-rotate(160deg) saturate(1.4)",
-      "desc": "いろちがいで ちょっとつよい！こうげき +9"
+      "desc": "いろちがいの つよい剣！こうげき +17",
+      "unlockAfter": "magnum"
     },
     {
       "id": "magnum_alt",
       "base": "magnum",
       "name": "きんいろのマグナム",
-      "atk": 10,
-      "cost": 5900,
+      "atk": 18,
+      "cost": 7000,
       "tint": "sepia(1) saturate(3) hue-rotate(5deg) brightness(1.1)",
-      "desc": "いろちがいで ちょっとつよい！こうげき +10"
+      "desc": "いろちがいの さいきょうの マグナム！こうげき +18",
+      "unlockAfter": "magnum"
     }
   ],
   "armors": [
@@ -213,82 +222,91 @@
       "id": "hat_alt",
       "base": "hat",
       "name": "みどりのたびびとのふく",
-      "coinBonus": 0.15,
-      "cost": 1400,
+      "coinBonus": 1,
+      "cost": 1500,
       "tint": "hue-rotate(90deg)",
-      "desc": "いろちがいで ちょっとつよい！コイン +15%"
+      "desc": "いろちがいの つよい防具！コイン +100%",
+      "unlockAfter": "radiant"
     },
     {
       "id": "helmet_alt",
       "base": "helmet",
       "name": "あおいきのよろい",
-      "coinBonus": 0.25,
-      "cost": 700,
+      "coinBonus": 1.1,
+      "cost": 1800,
       "tint": "hue-rotate(180deg)",
-      "desc": "いろちがいで ちょっとつよい！コイン +25%"
+      "desc": "いろちがいの つよい防具！コイン +110%",
+      "unlockAfter": "radiant"
     },
     {
       "id": "cape_alt",
       "base": "cape",
       "name": "きんいろのくさりかたびら",
-      "coinBonus": 0.35,
-      "cost": 3050,
+      "coinBonus": 1.2,
+      "cost": 2150,
       "tint": "sepia(1) saturate(2.5) hue-rotate(5deg)",
-      "desc": "いろちがいで ちょっとつよい！コイン +35%"
+      "desc": "いろちがいの つよい防具！コイン +120%",
+      "unlockAfter": "radiant"
     },
     {
       "id": "armor_alt",
       "base": "armor",
       "name": "あかいてつのたて",
-      "coinBonus": 0.45,
-      "cost": 3300,
+      "coinBonus": 1.3,
+      "cost": 2600,
       "tint": "sepia(1) saturate(4) hue-rotate(-35deg)",
-      "desc": "いろちがいで ちょっとつよい！コイン +45%"
+      "desc": "いろちがいの つよい防具！コイン +130%",
+      "unlockAfter": "radiant"
     },
     {
       "id": "robe_alt",
       "base": "robe",
       "name": "あかいまほうのローブ",
-      "coinBonus": 0.55,
-      "cost": 3700,
+      "coinBonus": 1.4,
+      "cost": 3100,
       "tint": "hue-rotate(60deg) saturate(1.3)",
-      "desc": "いろちがいで ちょっとつよい！コイン +55%"
+      "desc": "いろちがいの つよい防具！コイン +140%",
+      "unlockAfter": "radiant"
     },
     {
       "id": "shield_alt",
       "base": "shield",
       "name": "みどりのせいなるたて",
-      "coinBonus": 0.65,
-      "cost": 4000,
+      "coinBonus": 1.5,
+      "cost": 3700,
       "tint": "hue-rotate(100deg)",
-      "desc": "いろちがいで ちょっとつよい！コイン +65%"
+      "desc": "いろちがいの つよい防具！コイン +150%",
+      "unlockAfter": "radiant"
     },
     {
       "id": "divine_alt",
       "base": "divine",
       "name": "みずいろのしんせいのよろい",
-      "coinBonus": 0.75,
-      "cost": 4400,
+      "coinBonus": 1.6,
+      "cost": 4450,
       "tint": "hue-rotate(240deg)",
-      "desc": "いろちがいで ちょっとつよい！コイン +75%"
+      "desc": "いろちがいの つよい防具！コイン +160%",
+      "unlockAfter": "radiant"
     },
     {
       "id": "vest_alt",
       "base": "vest",
       "name": "みどりのぼうだんチョッキ",
-      "coinBonus": 0.85,
-      "cost": 4900,
+      "coinBonus": 1.7,
+      "cost": 5350,
       "tint": "hue-rotate(160deg)",
-      "desc": "いろちがいで ちょっとつよい！コイン +85%"
+      "desc": "いろちがいの つよい防具！コイン +170%",
+      "unlockAfter": "radiant"
     },
     {
       "id": "radiant_alt",
       "base": "radiant",
       "name": "ももいろのひかりのよろい",
-      "coinBonus": 0.95,
-      "cost": 5350,
+      "coinBonus": 1.8,
+      "cost": 6400,
       "tint": "hue-rotate(290deg)",
-      "desc": "いろちがいで ちょっとつよい！コイン +95%"
+      "desc": "いろちがいの つよい防具！コイン +180%",
+      "unlockAfter": "radiant"
     }
   ],
   "specials": [

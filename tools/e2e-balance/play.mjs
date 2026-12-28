@@ -238,12 +238,12 @@ async function main() {
     .map(id => itemById.get(id))
     .filter(i => i && (kind === 'alt' ? !!i.base : !i.base && i.cost > 0)).length;
 
-  // 買う順番: もとの装備を安い順 → エンドレス → いろちがいを安い順（いろちがいは もとの装備を持っているときだけ）
+  // 買う順番: もとの装備を安い順 → エンドレス → いろちがいを安い順（いろちがいは unlockAfter の装備を持っているときだけ）
   const order = i => (i.type === 'special' ? 1 : i.base ? 2 : 0);
   const nextToBuy = (slot) => {
     const owned = new Set([...(slot.ownedWeapons ?? []), ...(slot.ownedArmors ?? []), ...(slot.ownedSpecials ?? [])]);
     return [...allItems, ...specials]
-      .filter(i => !owned.has(i.id) && (!i.base || owned.has(i.base)))
+      .filter(i => !owned.has(i.id) && (!i.unlockAfter || owned.has(i.unlockAfter)))
       .sort((a, b) => order(a) - order(b) || a.cost - b.cost)[0] ?? null;
   };
   const sessions = [];       // エンドレスの1回ごとの記録

@@ -1,7 +1,7 @@
 // コインの稼ぎと装備購入の 周回シミュレーター（→ .claude/rules/reward-system.md）
 // 使い方: node tools/economy-sim/sim.mjs
 // 前提: CPM A20/B25/B''30/C30/D35/E・F40/G45、正確さ80%、画面遷移25秒、1日1時間（きょうの2ばい）、
-//       もとの装備を安い順に買い、そのあと いろちがいを安い順に買う（いろちがいは もとの装備を持っているときだけ）
+//       もとの装備を安い順に買い、そのあと いろちがいを安い順に買う（いろちがいは unlockAfter の装備を持っているときだけ）
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -29,7 +29,7 @@ export function simulate({ items, laps = 4, acc = 0.8, cpmBoost = 0, accGain = 0
   const lapEnd = [];
   const buy = () => {
     for (;;) {
-      const cand = items.filter(i => !own.has(i.id) && (!i.variant || own.has(i.variant)))
+      const cand = items.filter(i => !own.has(i.id) && (!i.variant || own.has(i.unlockAfter ?? i.variant)))
         .sort((a, b) => (!!a.variant - !!b.variant) * (originalsFirst ? 1 : 0) || a.cost - b.cost)[0];
       if (!cand || coins < cand.cost) return;
       coins -= cand.cost; own.add(cand.id);

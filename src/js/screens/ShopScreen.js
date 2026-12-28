@@ -5,7 +5,7 @@ import { getItems } from '../data/loader.js';
 import { playSound, startBgm, stopBgm } from '../utils/sound.js';
 import { baseItemId, itemArt } from '../utils/equipment.js';
 
-function ItemRow({ item, onTry, owned, equipped, coins, canAfford, wished, onWish, onShortfall, onBuy, onEquip, lockedBy, tryLabel = 'ためしぶり' }) {
+function ItemRow({ item, onTry, owned, equipped, coins, canAfford, wished, onWish, onShortfall, onBuy, onEquip, tryLabel = 'ためしぶり' }) {
   const isEquipped = equipped === item.id;
   const isOwned = owned.includes(item.id);
 
@@ -15,13 +15,10 @@ function ItemRow({ item, onTry, owned, equipped, coins, canAfford, wished, onWis
       <div class="shop-item__info">
         <div class="shop-item__name">${item.name}</div>
         <div class="shop-item__desc">${item.desc}</div>
-        ${lockedBy ? html`<div class="coin-gap">${lockedBy}を もっていると かえるよ</div>`
-          : !isOwned && !canAfford && html`<div class="coin-gap">あと ${item.cost - coins} まい</div>`}
+        ${!isOwned && !canAfford && html`<div class="coin-gap">あと ${item.cost - coins} まい</div>`}
       </div>
       ${onTry && html`<button class="shop-wish" aria-label=${item.name + 'を' + tryLabel} onClick=${onTry}>${tryLabel}</button>`}
-      ${lockedBy ? html`
-        <div class="shop-item__locked"><img class="pixel-icon" src="art/shop/lock.png" alt="" /> <img class="pixel-icon" src="art/shop/coin.png" alt="コイン" /> ${item.cost}</div>
-      ` : isEquipped ? html`
+      ${isEquipped ? html`
         <div class="shop-item__badge-equipped">そうびちゅう</div>
       ` : isOwned ? html`
         <button class="shop-item__btn-equip" onClick=${onEquip}>
@@ -142,12 +139,16 @@ export function ShopScreen({ slot, onWish, onBuy, onEquip, onBuySpecial, onClose
             ].flatMap(({ type, title, list, owned, equipped }) => [
               { key: type, title, list: list.filter(i => !i.base), type, owned, equipped },
               { key: type + '-alt', title: title + '（いろちがい）', list: list.filter(i => i.base), type, owned, equipped, all: list },
-            ]).map((section, sectionIdx) => html`
-              <div key=${section.key} class="shop-items__section-title" style=${sectionIdx > 0 ? { marginTop:'24px' } : undefined}>${section.title}</div>
-              ${section.list.map(item => {
-                // いろちがいは もとの装備を もっているときだけ かえる
-                const base = item.base && section.all.find(b => b.id === item.base);
-                const lockedBy = base && !section.owned.includes(base.id) ? base.name : null;
+            ]).map((section, sectionIdx) => {
+              // いろちがいは いちばん強い もとの装備（unlockAfter）を買うと あらわれる
+              const gate = section.all && section.list[0]?.unlockAfter;
+              const gateItem = gate && section.all.find(i => i.id === gate);
+              const hidden = gateItem && !section.owned.includes(gate);
+              return html`
+              <div key=${section.key} class="shop-items__section-title" style=${sectionIdx > 0 ? { marginTop:'24px' } : undefined}>${hidden ? '？？？' : section.title}</div>
+              ${hidden ? html`
+                <div class="shop-teaser">${gateItem.name}を かうと、もっと つよい いろちがいの ${section.type === 'weapon' ? 'ぶき' : 'ぼうぐ'}が あらわれる！</div>
+              ` : section.list.map(item => {
                 const isWeapon = section.type === 'weapon';
                 return html`
                   <${ItemRow}
@@ -161,14 +162,14 @@ export function ShopScreen({ slot, onWish, onBuy, onEquip, onBuySpecial, onClose
                     onWish=${onWish}
                     onShortfall=${showShortfall}
                     canAfford=${slot.coins >= item.cost}
-                    lockedBy=${lockedBy}
                     tryLabel=${isWeapon ? 'ためしぶり' : 'きてみる'}
                     onBuy=${() => buyEquipment(section.type, item)}
                     onEquip=${() => (isWeapon ? handleEquipWeapon : handleEquipArmor)(item)}
                   />
                 `;
               })}
-            `)}
+            `;
+            })}
 
             ${items.specials?.length > 0 && html`
               <div class="shop-items__section-title" style=${{ marginTop:'24px' }}>とくべつ</div>

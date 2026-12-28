@@ -1,6 +1,6 @@
 import { RomajiGuide } from '../components/RomajiGuide.js';
 import { html } from 'https://esm.sh/htm/react';
-import { baseItemId, weaponAtk } from '../utils/equipment.js';
+import { baseItemId, weaponAtk, armorCoinBonus } from '../utils/equipment.js';
 import { useState, useEffect, useRef } from 'https://esm.sh/react';
 import { LittleKnight, useKnightReaction } from '../components/LittleKnight.js';
 import { ForestBoar } from '../components/ForestSprites.js';
@@ -229,7 +229,9 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
 
           if (newEnemyHP <= 0) {
             const baseXP = isBoss ? ENDLESS.XP_BOSS : ENDLESS.XP_MOB;
-            const xpGain = Math.ceil(baseXP * (ARMOR_XP_MULT[baseItemId(slot.armor)] ?? 1.0));
+            // いろちがいは もとの装備より上の段階なので、コインボーナスに あわせて けいけんちも ふやす
+            const xpMult = baseItemId(slot.armor) !== slot.armor ? 1 + armorCoinBonus(slot.armor) : (ARMOR_XP_MULT[slot.armor] ?? 1.0);
+            const xpGain = Math.ceil(baseXP * xpMult);
             handleEnemyDeath(xpGain, newCharCount);
             return;
           }
