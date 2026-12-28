@@ -93,6 +93,17 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
   const [earnedCoins, setEarnedCoins] = useState(0);
   const [coinFloats, setCoinFloats] = useState([]);
   const [dailyLeft, setDailyLeft] = useState(0);
+  const quitRef = useRef(false);
+
+  // とちゅうでやめても、それまでの もじコインは もらえる
+  const handleQuit = () => {
+    if (quitRef.current) return;
+    quitRef.current = true;
+    const reward = stage
+      ? calcStageReward({ stage, stars: 0, keyCoins: wholeCoins(keyCoinRef.current), armor: slot.armor })
+      : { total: 0 };
+    onBack({ reward, dailyKeys: dailyUsedRef.current });
+  };
 
   const atk = WEAPON_ATK[slot.weapon] ?? 1;
 
@@ -140,6 +151,15 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
     setDone(false);
   }, [stage, words]);
 
+  // Esc でやめる: 敵が倒れるアニメーション中なども効くよう、打鍵ハンドラとは別に常に待ち受ける
+  useEffect(() => {
+    const handler = (e) => {
+      if (e.key === 'Escape' && !(tutorialStep > 0)) handleQuit();
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  });
+
   // Keydown handler (re-attached whenever relevant state changes)
   useEffect(() => {
     if (!stage || !question || fallingEnemy || done || enemies.length === 0) return;
@@ -147,7 +167,7 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
     const handler = (e) => {
       if (tutorialStep > 0) return;
       if (showHomeGuide) { setShowHomeGuide(false); }
-      if (e.key === 'Escape') { onBack(); return; }
+      if (e.key === 'Escape') return; // 下の専用ハンドラで処理
 
       const key = e.key.toLowerCase();
       if (key.length !== 1 || !/[a-z;,./\-]/.test(key)) return;
@@ -219,6 +239,7 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
 
                 const nextIdx = enemyIdx + 1;
                 if (nextIdx >= enemies.length) {
+                  if (quitRef.current) return;
                   setDone(true);
                   const finalAcc = Math.round(newCK / newTK * 100);
                   const stars = calcStars(finalAcc);
@@ -294,7 +315,7 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
     <div class="screen battle-screen">
       <!-- ステータスバー -->
       <div class="battle-status">
-        <button class="pixel-button" onClick=${onBack}><img src="art/ui/back.png" alt="" /> もどる <span class="kbd">Esc</span></button>
+        <button class="pixel-button" onClick=${handleQuit}><img src="art/ui/back.png" alt="" /> もどる <span class="kbd">Esc</span></button>
         <span>ステージ ${stage.id}</span>
         <span class=${'battle-status__accuracy--' + accClass}>
           せいかく: ${accuracy}%

@@ -140,7 +140,7 @@ function StagePopup({ stage, world, words, slot, onChallenge, onClose }) {
   `;
 }
 
-export function WorldMapScreen({ slot, onSelectStage, onOpenShop, onOpenEndless, onFiveWords, tutorialStep, onTutorialNext }) {
+export function WorldMapScreen({ slot, onSelectStage, onOpenShop, onOpenEndless, onFiveWords, notice, tutorialStep, onTutorialNext }) {
   const [worlds, setWorlds] = useState([]);
   const [words, setWords] = useState(null);
   const [stages, setStages] = useState([]);
@@ -261,6 +261,8 @@ export function WorldMapScreen({ slot, onSelectStage, onOpenShop, onOpenEndless,
           onClose=${() => { setSelectedStage(null); setSelectedWorld(null); }}
         />
       `}
+
+      ${notice && html`<div class="map-toast" role="status"><img class="pixel-icon" src="art/shop/coin.png" alt="" /> ${notice}</div>`}
 
       <!-- チュートリアル（ステップ1-2はワールドマップ） -->
       ${(tutorialStep === 1 || tutorialStep === 2) && html`

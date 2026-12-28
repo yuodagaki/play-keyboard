@@ -219,6 +219,29 @@
 .stage-popup__title { font-size: 28px; font-weight: 900; color: var(--color-text); margin-bottom: 8px; }
 .stage-popup__info  { font-size: 15px; color: var(--color-muted); margin-bottom: 6px; }
 .stage-popup__coins { font-size: 15px; color: #885323; margin-bottom: 18px; }
+/* バトルを とちゅうでやめたときの コイン通知（ゲーム画面の拡大縮小に追従させるため fixed） */
+.map-toast {
+  position: fixed;
+  bottom: 40px;
+  left: 0;
+  right: 0;
+  width: fit-content;
+  margin: 0 auto;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--color-text);
+  color: white;
+  padding: 12px 28px;
+  border-radius: var(--radius-md);
+  font-size: 18px;
+  font-weight: 700;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+  animation: slide-up 0.25s ease-out;
+  white-space: nowrap;
+}
+
 .map-daily {
   padding: 4px 12px;
   border-radius: var(--radius-md);

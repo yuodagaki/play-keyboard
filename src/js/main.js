@@ -97,6 +97,29 @@ function App() {
 
   const handleBattleBack = () => setScreen('worldmap');
 
+  const [mapNotice, setMapNotice] = useState(null);
+  useEffect(() => {
+    if (!mapNotice) return;
+    const timer = setTimeout(() => setMapNotice(null), 2800);
+    return () => clearTimeout(timer);
+  }, [mapNotice]);
+
+  // バトルを とちゅうでやめたとき: それまでの もじコイン（＋そうびボーナス）を渡す
+  const handleBattleQuit = ({ reward, dailyKeys }) => {
+    if (reward.total > 0 || dailyKeys > 0) {
+      const today = todayKey();
+      const newSlot = {
+        ...slot,
+        coins: slot.coins + reward.total,
+        daily: { date: today, keys: dailyKeysUsed(slot, today) + dailyKeys },
+      };
+      setSlot(newSlot);
+      saveSlot(newSlot);
+      if (reward.total > 0) setMapNotice('がんばったぶん +' + reward.total + ' コイン');
+    }
+    setScreen('worldmap');
+  };
+
   const handleClearNext = () => {
     const nextId = clearResult.stageId + 1;
     if (nextId <= 56) {
@@ -215,6 +238,7 @@ function App() {
           onFiveWords=${() => setScreen('fivewords')}
           onOpenShop=${handleOpenShop}
           onOpenEndless=${handleOpenEndless}
+          notice=${mapNotice}
           tutorialStep=${tutorialStep}
           onTutorialNext=${handleTutorialNext}
         />
@@ -226,7 +250,7 @@ function App() {
           stageId=${selectedStageId}
           slot=${slot}
           onClear=${handleBattleClear}
-          onBack=${handleBattleBack}
+          onBack=${handleBattleQuit}
           tutorialStep=${tutorialStep}
           onTutorialNext=${handleTutorialNext}
         />
