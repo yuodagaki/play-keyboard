@@ -7,7 +7,8 @@
     "enemyType": "slime",
     "enemyCount": 5,
     "enemyMaxHP": 3,
-    "coinReward": 15
+    "coinReward": 10,
+    "coinPerKey": 0.6
   },
   {
     "id": 2,
@@ -17,7 +18,8 @@
     "enemyType": "slime",
     "enemyCount": 5,
     "enemyMaxHP": 3,
-    "coinReward": 18
+    "coinReward": 10,
+    "coinPerKey": 0.6
   },
   {
     "id": 3,
@@ -27,7 +29,8 @@
     "enemyType": "slime",
     "enemyCount": 5,
     "enemyMaxHP": 4,
-    "coinReward": 20
+    "coinReward": 10,
+    "coinPerKey": 0.6
   },
   {
     "id": 4,
@@ -37,7 +40,8 @@
     "enemyType": "mushroom",
     "enemyCount": 5,
     "enemyMaxHP": 4,
-    "coinReward": 22
+    "coinReward": 10,
+    "coinPerKey": 0.6
   },
   {
     "id": 5,
@@ -47,7 +51,8 @@
     "enemyType": "mushroom",
     "enemyCount": 8,
     "enemyMaxHP": 5,
-    "coinReward": 25
+    "coinReward": 10,
+    "coinPerKey": 0.6
   },
   {
     "id": 6,
@@ -57,7 +62,8 @@
     "enemyType": "mushroom",
     "enemyCount": 8,
     "enemyMaxHP": 5,
-    "coinReward": 28
+    "coinReward": 10,
+    "coinPerKey": 0.6
   },
   {
     "id": 7,
@@ -67,7 +73,8 @@
     "enemyType": "bat",
     "enemyCount": 8,
     "enemyMaxHP": 6,
-    "coinReward": 32
+    "coinReward": 15,
+    "coinPerKey": 0.6
   },
   {
     "id": 8,
@@ -77,7 +84,8 @@
     "enemyType": "bat",
     "enemyCount": 8,
     "enemyMaxHP": 7,
-    "coinReward": 36
+    "coinReward": 15,
+    "coinPerKey": 0.6
   },
   {
     "id": 9,
@@ -87,7 +95,8 @@
     "enemyType": "bat",
     "enemyCount": 8,
     "enemyMaxHP": 8,
-    "coinReward": 40
+    "coinReward": 15,
+    "coinPerKey": 0.6
   },
   {
     "id": 10,
@@ -97,7 +106,8 @@
     "enemyType": "skeleton",
     "enemyCount": 8,
     "enemyMaxHP": 9,
-    "coinReward": 45
+    "coinReward": 20,
+    "coinPerKey": 0.6
   },
   {
     "id": 11,
@@ -107,7 +117,8 @@
     "enemyType": "skeleton",
     "enemyCount": 8,
     "enemyMaxHP": 10,
-    "coinReward": 50
+    "coinReward": 20,
+    "coinPerKey": 0.6
   },
   {
     "id": 12,
@@ -117,7 +128,8 @@
     "enemyType": "skeleton",
     "enemyCount": 8,
     "enemyMaxHP": 12,
-    "coinReward": 55
+    "coinReward": 20,
+    "coinPerKey": 0.6
   },
   {
     "id": 13,
@@ -133,7 +145,8 @@
     "enemyType": "slime",
     "enemyCount": 5,
     "enemyMaxHP": 3,
-    "coinReward": 20
+    "coinReward": 10,
+    "coinPerKey": 0.7
   },
   {
     "id": 14,
@@ -149,7 +162,8 @@
     "enemyType": "slime",
     "enemyCount": 5,
     "enemyMaxHP": 3,
-    "coinReward": 22
+    "coinReward": 10,
+    "coinPerKey": 0.7
   },
   {
     "id": 15,
@@ -165,7 +179,8 @@
     "enemyType": "mushroom",
     "enemyCount": 5,
     "enemyMaxHP": 4,
-    "coinReward": 24
+    "coinReward": 10,
+    "coinPerKey": 0.7
   },
   {
     "id": 16,
@@ -181,10 +196,11 @@
     "enemyType": "mushroom",
     "enemyCount": 5,
     "enemyMaxHP": 4,
-    "coinReward": 26,
+    "coinReward": 10,
     "practiceWords": [
       "ち"
-    ]
+    ],
+    "coinPerKey": 0.7
   },
   {
     "id": 17,
@@ -200,7 +216,8 @@
     "enemyType": "mushroom",
     "enemyCount": 8,
     "enemyMaxHP": 5,
-    "coinReward": 28
+    "coinReward": 10,
+    "coinPerKey": 0.7
   },
   {
     "id": 18,
@@ -216,7 +233,8 @@
     "enemyType": "goblin",
     "enemyCount": 8,
     "enemyMaxHP": 5,
-    "coinReward": 30
+    "coinReward": 10,
+    "coinPerKey": 0.7
   },
   {
     "id": 19,
@@ -232,7 +250,8 @@
     "enemyType": "goblin",
     "enemyCount": 8,
     "enemyMaxHP": 5,
-    "coinReward": 32
+    "coinReward": 15,
+    "coinPerKey": 0.7
   },
   {
     "id": 20,
@@ -248,7 +267,8 @@
     "enemyType": "goblin",
     "enemyCount": 8,
     "enemyMaxHP": 6,
-    "coinReward": 34
+    "coinReward": 15,
+    "coinPerKey": 0.7
   },
   {
     "id": 21,
@@ -263,7 +283,8 @@
     "enemyType": "bat",
     "enemyCount": 8,
     "enemyMaxHP": 6,
-    "coinReward": 36
+    "coinReward": 15,
+    "coinPerKey": 0.7
   },
   {
     "id": 22,
@@ -279,7 +300,8 @@
     "enemyType": "bat",
     "enemyCount": 8,
     "enemyMaxHP": 7,
-    "coinReward": 38
+    "coinReward": 15,
+    "coinPerKey": 0.75
   },
   {
     "id": 23,
@@ -295,7 +317,8 @@
     "enemyType": "bat",
     "enemyCount": 8,
     "enemyMaxHP": 7,
-    "coinReward": 40
+    "coinReward": 15,
+    "coinPerKey": 0.75
   },
   {
     "id": 24,
@@ -314,7 +337,8 @@
     "enemyType": "skeleton",
     "enemyCount": 8,
     "enemyMaxHP": 8,
-    "coinReward": 42
+    "coinReward": 15,
+    "coinPerKey": 0.75
   },
   {
     "id": 25,
@@ -330,7 +354,8 @@
     "enemyType": "skeleton",
     "enemyCount": 8,
     "enemyMaxHP": 8,
-    "coinReward": 45
+    "coinReward": 20,
+    "coinPerKey": 0.75
   },
   {
     "id": 26,
@@ -347,7 +372,8 @@
     "enemyType": "skeleton",
     "enemyCount": 8,
     "enemyMaxHP": 9,
-    "coinReward": 48
+    "coinReward": 20,
+    "coinPerKey": 0.8
   },
   {
     "id": 27,
@@ -364,7 +390,8 @@
     "enemyType": "golem",
     "enemyCount": 8,
     "enemyMaxHP": 10,
-    "coinReward": 52
+    "coinReward": 20,
+    "coinPerKey": 0.8
   },
   {
     "id": 28,
@@ -381,7 +408,8 @@
     "enemyType": "golem",
     "enemyCount": 8,
     "enemyMaxHP": 10,
-    "coinReward": 55
+    "coinReward": 20,
+    "coinPerKey": 0.8
   },
   {
     "id": 29,
@@ -398,7 +426,8 @@
     "enemyType": "golem",
     "enemyCount": 8,
     "enemyMaxHP": 12,
-    "coinReward": 58
+    "coinReward": 25,
+    "coinPerKey": 0.8
   },
   {
     "id": 30,
@@ -418,7 +447,8 @@
     "enemyType": "golem",
     "enemyCount": 8,
     "enemyMaxHP": 12,
-    "coinReward": 62
+    "coinReward": 25,
+    "coinPerKey": 0.8
   },
   {
     "id": 31,
@@ -429,11 +459,12 @@
     "enemyType": "slime",
     "enemyCount": 8,
     "enemyMaxHP": 5,
-    "coinReward": 50,
+    "coinReward": 20,
     "practiceWords": [
       "ちず",
       "みち"
-    ]
+    ],
+    "coinPerKey": 0.85
   },
   {
     "id": 32,
@@ -444,7 +475,8 @@
     "enemyType": "slime",
     "enemyCount": 8,
     "enemyMaxHP": 5,
-    "coinReward": 55
+    "coinReward": 20,
+    "coinPerKey": 0.85
   },
   {
     "id": 33,
@@ -455,7 +487,8 @@
     "enemyType": "mushroom",
     "enemyCount": 8,
     "enemyMaxHP": 6,
-    "coinReward": 60
+    "coinReward": 25,
+    "coinPerKey": 0.85
   },
   {
     "id": 34,
@@ -466,7 +499,8 @@
     "enemyType": "mushroom",
     "enemyCount": 8,
     "enemyMaxHP": 6,
-    "coinReward": 65
+    "coinReward": 25,
+    "coinPerKey": 0.85
   },
   {
     "id": 35,
@@ -477,11 +511,12 @@
     "enemyType": "goblin",
     "enemyCount": 8,
     "enemyMaxHP": 8,
-    "coinReward": 70,
+    "coinReward": 30,
     "practiceWords": [
       "さんぽ",
       "ほんや"
-    ]
+    ],
+    "coinPerKey": 0.85
   },
   {
     "id": 36,
@@ -492,7 +527,8 @@
     "enemyType": "goblin",
     "enemyCount": 8,
     "enemyMaxHP": 8,
-    "coinReward": 75
+    "coinReward": 30,
+    "coinPerKey": 0.85
   },
   {
     "id": 37,
@@ -503,7 +539,8 @@
     "enemyType": "bat",
     "enemyCount": 8,
     "enemyMaxHP": 10,
-    "coinReward": 80
+    "coinReward": 30,
+    "coinPerKey": 0.9
   },
   {
     "id": 38,
@@ -514,7 +551,8 @@
     "enemyType": "bat",
     "enemyCount": 8,
     "enemyMaxHP": 10,
-    "coinReward": 85
+    "coinReward": 35,
+    "coinPerKey": 0.9
   },
   {
     "id": 39,
@@ -525,11 +563,12 @@
     "enemyType": "skeleton",
     "enemyCount": 8,
     "enemyMaxHP": 12,
-    "coinReward": 90,
+    "coinReward": 35,
     "practiceWords": [
       "かいもの",
       "おかね"
-    ]
+    ],
+    "coinPerKey": 0.9
   },
   {
     "id": 40,
@@ -540,7 +579,8 @@
     "enemyType": "skeleton",
     "enemyCount": 8,
     "enemyMaxHP": 12,
-    "coinReward": 95
+    "coinReward": 40,
+    "coinPerKey": 0.9
   },
   {
     "id": 41,
@@ -551,7 +591,8 @@
     "enemyType": "golem",
     "enemyCount": 8,
     "enemyMaxHP": 14,
-    "coinReward": 100
+    "coinReward": 40,
+    "coinPerKey": 0.9
   },
   {
     "id": 42,
@@ -562,7 +603,8 @@
     "enemyType": "golem",
     "enemyCount": 8,
     "enemyMaxHP": 14,
-    "coinReward": 110
+    "coinReward": 45,
+    "coinPerKey": 0.9
   },
   {
     "id": 43,
@@ -573,11 +615,12 @@
     "enemyType": "golem",
     "enemyCount": 8,
     "enemyMaxHP": 16,
-    "coinReward": 120,
+    "coinReward": 50,
     "practiceWords": [
       "ちずをひらく",
       "みちをさがす"
-    ]
+    ],
+    "coinPerKey": 0.95
   },
   {
     "id": 44,
@@ -588,7 +631,8 @@
     "enemyType": "golem",
     "enemyCount": 8,
     "enemyMaxHP": 16,
-    "coinReward": 130
+    "coinReward": 50,
+    "coinPerKey": 0.95
   },
   {
     "id": 45,
@@ -599,7 +643,8 @@
     "enemyType": "golem",
     "enemyCount": 10,
     "enemyMaxHP": 18,
-    "coinReward": 150
+    "coinReward": 60,
+    "coinPerKey": 0.95
   },
   {
     "id": 46,
@@ -610,7 +655,8 @@
     "enemyType": "golem",
     "enemyCount": 10,
     "enemyMaxHP": 20,
-    "coinReward": 180
+    "coinReward": 70,
+    "coinPerKey": 0.95
   },
   {
     "id": 47,
@@ -620,11 +666,12 @@
     "enemyType": "slime",
     "enemyCount": 10,
     "enemyMaxHP": 20,
-    "coinReward": 180,
+    "coinReward": 70,
     "practiceWords": [
       "ちずをみよう",
       "みちをきく"
-    ]
+    ],
+    "coinPerKey": 1.0
   },
   {
     "id": 48,
@@ -634,11 +681,12 @@
     "enemyType": "mushroom",
     "enemyCount": 10,
     "enemyMaxHP": 20,
-    "coinReward": 180,
+    "coinReward": 70,
     "practiceWords": [
       "そらをみよう",
       "くもをさがす"
-    ]
+    ],
+    "coinPerKey": 1.0
   },
   {
     "id": 49,
@@ -648,11 +696,12 @@
     "enemyType": "bat",
     "enemyCount": 10,
     "enemyMaxHP": 20,
-    "coinReward": 190,
+    "coinReward": 75,
     "practiceWords": [
       "これをください",
       "おつりをもらう"
-    ]
+    ],
+    "coinPerKey": 1.0
   },
   {
     "id": 50,
@@ -662,11 +711,12 @@
     "enemyType": "bat",
     "enemyCount": 10,
     "enemyMaxHP": 20,
-    "coinReward": 190,
+    "coinReward": 75,
     "practiceWords": [
       "ほんやにいこう",
       "みんなでえらぶ"
-    ]
+    ],
+    "coinPerKey": 1.0
   },
   {
     "id": 51,
@@ -676,11 +726,12 @@
     "enemyType": "goblin",
     "enemyCount": 10,
     "enemyMaxHP": 20,
-    "coinReward": 200,
+    "coinReward": 80,
     "practiceWords": [
       "いっしょにいこう",
       "みんなでしゅっぱつ"
-    ]
+    ],
+    "coinPerKey": 1.0
   },
   {
     "id": 52,
@@ -690,11 +741,12 @@
     "enemyType": "skeleton",
     "enemyCount": 10,
     "enemyMaxHP": 20,
-    "coinReward": 190,
+    "coinReward": 75,
     "practiceWords": [
       "みちをたどる",
       "やまにのぼる"
-    ]
+    ],
+    "coinPerKey": 1.0
   },
   {
     "id": 53,
@@ -704,11 +756,12 @@
     "enemyType": "mushroom",
     "enemyCount": 10,
     "enemyMaxHP": 20,
-    "coinReward": 190,
+    "coinReward": 75,
     "practiceWords": [
       "いしをひろう",
       "みずをくもう"
-    ]
+    ],
+    "coinPerKey": 1.0
   },
   {
     "id": 54,
@@ -718,11 +771,12 @@
     "enemyType": "skeleton",
     "enemyCount": 10,
     "enemyMaxHP": 20,
-    "coinReward": 200,
+    "coinReward": 80,
     "practiceWords": [
       "あしあとをさがす",
       "どうくつにはいる"
-    ]
+    ],
+    "coinPerKey": 1.0
   },
   {
     "id": 55,
@@ -732,11 +786,12 @@
     "enemyType": "golem",
     "enemyCount": 10,
     "enemyMaxHP": 20,
-    "coinReward": 200,
+    "coinReward": 80,
     "practiceWords": [
       "みんなでやすもう",
       "みずをわけよう"
-    ]
+    ],
+    "coinPerKey": 1.0
   },
   {
     "id": 56,
@@ -746,10 +801,11 @@
     "enemyType": "golem",
     "enemyCount": 10,
     "enemyMaxHP": 20,
-    "coinReward": 220,
+    "coinReward": 90,
     "practiceWords": [
       "ちずをひろげよう",
       "いっしょにすすもう"
-    ]
+    ],
+    "coinPerKey": 1.0
   }
 ]

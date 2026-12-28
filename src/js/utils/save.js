@@ -12,6 +12,7 @@ function defaultGameState() {
     progress: {},
     maxUnlocked: 1,
     endlessRecord: null,
+    daily: null,         // { date: 'YYYY-MM-DD', keys: number } きょうのれんしゅうボーナス用
   };
 }
 

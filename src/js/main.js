@@ -4,6 +4,7 @@ import { useState, useEffect } from 'https://esm.sh/react';
 import { createRoot } from 'https://esm.sh/react-dom/client';
 
 import { saveSlot } from './utils/save.js';
+import { todayKey, dailyKeysUsed } from './utils/reward.js';
 import { preloadAll } from './data/loader.js';
 import { isMuted, toggleMute } from './utils/sound.js';
 
@@ -67,7 +68,7 @@ function App() {
   };
 
   const handleBattleClear = (result) => {
-    const { stageId, stars, coinReward, bonusCoins, cpm = 0 } = result;
+    const { stageId, stars, reward, dailyKeys = 0, cpm = 0 } = result;
     const isFail = stars === 0;
 
     const previous = slot.progress?.[stageId] ?? {};
@@ -75,11 +76,17 @@ function App() {
       ...previous,
       lastAttempt: { accuracy: result.accuracy, cpm, misses: result.misses },
     };
-    const newSlot = { ...slot, progress: { ...slot.progress, [stageId]: record } };
+    const today = todayKey();
+    const newSlot = {
+      ...slot,
+      progress: { ...slot.progress, [stageId]: record },
+      // 1もじコインは しっぱいしても もらえる（がんばったぶん）
+      coins: slot.coins + reward.total,
+      daily: { date: today, keys: dailyKeysUsed(slot, today) + dailyKeys },
+    };
     if (!isFail) {
       record.stars = Math.max(previous.stars ?? 0, stars);
       record.bestCpm = Math.max(previous.bestCpm ?? 0, cpm);
-      newSlot.coins += coinReward + bonusCoins;
       if (stageId === slot.maxUnlocked) newSlot.maxUnlocked = Math.min(stageId + 1, 56);
     }
     setSlot(newSlot);

@@ -11,7 +11,25 @@ import { useState, useEffect } from 'https://esm.sh/react';
 import { Confetti } from '../components/Confetti.js';
 import { playSound } from '../utils/sound.js';
 
-const ARMOR_BONUS_PCT = { hat:10, helmet:20, cape:30, armor:40, robe:50, shield:60, divine:70, vest:80, radiant:90 };
+import { STAR_MULTIPLIER } from '../utils/reward.js';
+
+function rewardLines(reward, stars) {
+  return [
+    ['もじコイン', reward.keyCoins],
+    ['クリアボーナス' + (stars > 1 ? '（ほし×' + STAR_MULTIPLIER[stars] + '）' : ''), reward.clearCoins],
+    ['そうびボーナス（' + reward.armorPct + '%）', reward.armorCoins],
+    ['はじめての ほし3つ！', reward.perfectBonus],
+    ['じこベスト こうしん！', reward.recordBonus],
+  ].filter(([, value]) => value > 0);
+}
+
+function RewardBreakdown({ reward, stars }) {
+  return html`<div class="result-breakdown">
+    ${rewardLines(reward, stars).map(([label, value]) => html`
+      <div key=${label}><${PixelText}>${label + ' +' + value}<//></div>
+    `)}
+  </div>`;
+}
 
 function cpmRank(cpm) {
   if (cpm >= 150) return { rank: 'S', label: 'チャンピオン！', color: '#E53935' };
@@ -37,8 +55,8 @@ function StarRow({ stars }) {
 }
 
 export function StageClearScreen({ result, slot, onOpenShop, onNext, onWorldMap, onRetry }) {
-  const { stageId, stars, coinReward, bonusCoins, accuracy, cpm = 0, prevBestCpm = 0 } = result;
-  const totalCoins = coinReward + bonusCoins;
+  const { stageId, stars, reward, accuracy, cpm = 0, prevBestCpm = 0 } = result;
+  const totalCoins = reward.total;
   const journey = Object.values(journeys).find(world => world.last === stageId);
   const isFail = stars === 0;
   const isNewCpmRecord = cpm > 0 && cpm > prevBestCpm;
@@ -109,6 +127,9 @@ export function StageClearScreen({ result, slot, onOpenShop, onNext, onWorldMap,
       <div><${PixelText}>${'せいかくさ ' + accuracy + '%'}<//></div>
       <div><${PixelText}>${growthMessage(result)}<//></div>
       <div><${PixelText}>せいかく50%いじょうでクリアだよ！<//></div>
+      ${reward.total > 0 && html`<div class="result-breakdown">
+        <div><img class="result-coin" src="art/shop/coin.png" alt="" /> <${PixelText}>${'がんばったぶん +' + reward.total}<//></div>
+      </div>`}
       <${LittleKnight} weapon=${slot.weapon} armor=${slot.armor} pose="sad" />
       <div class="result-actions">
         <${ResultButton} label="マップへもどる" icon="back" shortcut="M" onClick=${onWorldMap} />
@@ -130,7 +151,7 @@ export function StageClearScreen({ result, slot, onOpenShop, onNext, onWorldMap,
           <div class="result-card">
             <div><${PixelText}>コイン獲得<//></div>
             <div><img class="result-coin" src="art/shop/coin.png" alt="" /> <${PixelText} scale=${2} color="#895027">${'+' + displayCoins}<//></div>
-            ${bonusCoins > 0 && html`<div><${PixelText}>${'ボーナス +' + bonusCoins + '（' + ARMOR_BONUS_PCT[slot.armor] + '%）'}<//></div>`}
+            <${RewardBreakdown} reward=${reward} stars=${stars} />
           </div>
           ${rankInfo && html`<div class="result-card">
             <div><${PixelText}>1ぷんに<//></div>

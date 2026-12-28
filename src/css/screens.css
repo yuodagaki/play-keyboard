@@ -219,6 +219,14 @@
 .stage-popup__title { font-size: 28px; font-weight: 900; color: var(--color-text); margin-bottom: 8px; }
 .stage-popup__info  { font-size: 15px; color: var(--color-muted); margin-bottom: 6px; }
 .stage-popup__coins { font-size: 15px; color: #885323; margin-bottom: 18px; }
+.map-daily {
+  padding: 4px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 900;
+}
 .stage-popup__stars { margin-bottom: 14px; font-size: 20px; }
 .stage-popup__btns  { display: flex; gap: 14px; justify-content: center; }
 .stage-popup__btns { flex-wrap: wrap; }
@@ -265,6 +273,21 @@
 .battle-status__accuracy--good   { color: #69F0AE; }
 .battle-status__accuracy--ok     { color: var(--color-primary); }
 .battle-status__accuracy--bad    { color: var(--color-error); }
+
+.battle-status__daily {
+  padding: 2px 10px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.battle-status__earned {
+  color: var(--color-primary);
+  font-weight: 900;
+  min-width: 48px;
+}
 
 .battle-status__cpm {
   font-weight: 700;
@@ -761,6 +784,27 @@
   border-radius: 10px;
   animation: tutorial-glow 1.4s ease-in-out infinite;
 }
+
+/* 1もじコイン（単語を打ちおえるたびに主人公の上に出る） */
+.coin-float {
+  position: absolute;
+  top: 90px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--color-text);
+  text-shadow: 2px 2px 0 white;
+  animation: dmg-float 0.9s ease-out forwards;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.coin-float .pixel-icon { width: 28px; height: 28px; }
 
 /* ダメージ数値 */
 .dmg-float {
@@ -1402,6 +1446,7 @@
 .result-stars .unearned { filter: grayscale(1); opacity: .36; }
 .result-stars .earned { animation: star-pop .4s steps(5) both; }
 .result-cards { align-items: stretch; }
+.result-breakdown { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 4px; }
 .result-card { min-width: 190px; padding: 5px 10px; border: 10px solid transparent; border-image: url('../art/ui/stage-window.png') 8 fill / 10px stretch; }
 .result-coin { width: 32px; height: 32px; }
 .result-actions { margin-bottom: 0; }

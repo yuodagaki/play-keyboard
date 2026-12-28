@@ -11,6 +11,7 @@ import { TutorialOverlay } from '../components/TutorialOverlay.js';
 import { stageQuestionPool } from '../data/stageQuestions.js';
 import { getWorlds, getStages, getWords } from '../data/loader.js';
 import { startBgm, stopBgm, playSound } from '../utils/sound.js';
+import { STAR_MULTIPLIER, dailyKeysLeft } from '../utils/reward.js';
 
 function MapStars({ stars }) {
   return [1, 2, 3].map(n => html`
@@ -116,7 +117,11 @@ function StagePopup({ stage, world, words, slot, onChallenge, onClose }) {
           てき: ${stage.enemyCount}たい・さいだいHP ${stage.enemyMaxHP}
         </div>
         <div class="stage-popup__sample">れんしゅうの みほん　<strong>${stageQuestionPool(stage, words)[0]}</strong></div>
-        <div class="stage-popup__coins"><img class="pixel-icon" src="art/shop/coin.png" alt="コイン" /> クリア報酬: ${stage.coinReward}コイン</div>
+        <div class="stage-popup__coins">
+          <div><img class="pixel-icon" src="art/shop/coin.png" alt="コイン" /> 10もじ うつと ${Math.round(stage.coinPerKey * 10)}まい</div>
+          <div>クリアボーナス ${stage.coinReward}まい（ほし3つなら ${Math.floor(stage.coinReward * STAR_MULTIPLIER[3])}まい）</div>
+          ${stars < 3 && html`<div>はじめて ほし3つで さらに +${stage.coinReward * 2}まい</div>`}
+        </div>
         ${status === 'cleared' && html`
           <div class="stage-popup__stars">
             <${MapStars} stars=${stars} />
@@ -202,6 +207,7 @@ export function WorldMapScreen({ slot, onSelectStage, onOpenShop, onOpenEndless,
           <div style=${{ fontSize:'20px', fontWeight:'900', color:'#FFD700' }}>
             <img class="pixel-icon" src="art/shop/coin.png" alt="コイン" /> ${slot.coins}
           </div>
+          ${dailyKeysLeft(slot) > 0 && html`<div class="map-daily">きょうの コイン2ばい あと ${dailyKeysLeft(slot)}もじ</div>`}
           <button class="pixel-button" onClick=${onFiveWords}>おなじ5もんチャレンジ</button>
           <button class="pixel-button" onClick=${onOpenShop}>
             <img src="art/ui/stall.png" alt="" /> ショップ <span class="kbd">S</span>

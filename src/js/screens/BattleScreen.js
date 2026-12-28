@@ -14,13 +14,13 @@ import { createRomajiQuestion, romajiGuide } from '../utils/romaji.js';
 import { stageQuestionPool } from '../data/stageQuestions.js';
 import { getStage, getWords } from '../data/loader.js';
 import { playSound, startBgm, stopBgm } from '../utils/sound.js';
+import { calcStageReward, dailyKeysLeft, keyCoinValue } from '../utils/reward.js';
 
 const ENEMY_NAMES = {
   slime: 'スライム', mushroom: 'キノコ', goblin: 'ゴブリン',
   bat: 'コウモリ', skeleton: 'ガイコツ', golem: 'ゴーレム',
 };
 const WEAPON_ATK  = { wooden:1, iron:2, flame:3, thunder:4, ice:5, dragon:6, legendary:7, lightsaber:8, magnum:9 };
-const ARMOR_BONUS = { hat:0.1, helmet:0.2, cape:0.3, armor:0.4, robe:0.5, shield:0.6, divine:0.7, vest:0.8, radiant:0.9 };
 
 function hpColor(hp, max) {
   const r = hp / max;
@@ -35,6 +35,11 @@ function calcCpm(correctKeys, startMs) {
   const elapsedMin = (Date.now() - startMs) / 60000;
   if (elapsedMin < 2 / 60) return null;
   return Math.round(correctKeys / elapsedMin);
+}
+
+// 0.7 を何度も足すと 20.999… になるため、わずかな誤差を吸収して切り捨てる
+function wholeCoins(value) {
+  return Math.floor(value + 1e-9);
 }
 
 function calcStars(acc) {
@@ -80,6 +85,14 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
   const [cpm, setCpm] = useState(null);
   const practiceQueue = useRef([]);
   const battleStartRef = useRef(null);
+  // 1もじコイン: 小数のまま積み上げ、表示・付与は切り捨て
+  const keyCoinRef = useRef(0);
+  const wordCoinStartRef = useRef(0);
+  const dailyLeftRef = useRef(0);
+  const dailyUsedRef = useRef(0);
+  const [earnedCoins, setEarnedCoins] = useState(0);
+  const [coinFloats, setCoinFloats] = useState([]);
+  const [dailyLeft, setDailyLeft] = useState(0);
 
   const atk = WEAPON_ATK[slot.weapon] ?? 1;
 
@@ -118,6 +131,12 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
     setCorrectKeys(0);
     setTotalKeys(0);
     setAccuracy(100);
+    keyCoinRef.current = 0;
+    wordCoinStartRef.current = 0;
+    dailyUsedRef.current = 0;
+    dailyLeftRef.current = dailyKeysLeft(slot);
+    setDailyLeft(dailyLeftRef.current);
+    setEarnedCoins(0);
     setDone(false);
   }, [stage, words]);
 
@@ -147,6 +166,13 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
         setTotalKeys(newTK);
         setAccuracy(Math.round(newCK / newTK * 100));
 
+        const isDailyBonus = dailyUsedRef.current < dailyLeftRef.current;
+        if (isDailyBonus) {
+          dailyUsedRef.current += 1;
+          setDailyLeft(dailyLeftRef.current - dailyUsedRef.current);
+        }
+        keyCoinRef.current += keyCoinValue(stage, isDailyBonus);
+
         if (stage.phase !== 'A') {
           if (battleStartRef.current === null) battleStartRef.current = Date.now();
           setCpm(calcCpm(newCK, battleStartRef.current));
@@ -168,6 +194,15 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
           setDmgFloats(f => [...f, { id: floatId, value: atk }]);
           setTimeout(() => setDmgFloats(f => f.filter(x => x.id !== floatId)), 700);
 
+          const coinsNow = wholeCoins(keyCoinRef.current);
+          const wordCoins = coinsNow - wordCoinStartRef.current;
+          wordCoinStartRef.current = coinsNow;
+          setEarnedCoins(coinsNow);
+          if (wordCoins > 0) {
+            setCoinFloats(f => [...f, { id: floatId, value: wordCoins }]);
+            setTimeout(() => setCoinFloats(f => f.filter(x => x.id !== floatId)), 900);
+          }
+
           const completionDelay = nextGuide.length > 1 ? 220 : 0;
 
           if (newEnemies[enemyIdx].hp <= 0) {
@@ -187,9 +222,12 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
                   setDone(true);
                   const finalAcc = Math.round(newCK / newTK * 100);
                   const stars = calcStars(finalAcc);
-                  const bonusCoins = Math.floor(stage.coinReward * ARMOR_BONUS[slot.armor]);
                   const finalCpm = calcCpm(newCK, battleStartRef.current) ?? 0;
-                  onClear({ stageId, stars, coinReward: stage.coinReward, bonusCoins, accuracy: finalAcc, cpm: finalCpm, misses: newTK - newCK });
+                  const reward = calcStageReward({
+                    stage, stars, keyCoins: wholeCoins(keyCoinRef.current), armor: slot.armor,
+                    previous: slot.progress?.[stageId], cpm: finalCpm,
+                  });
+                  onClear({ stageId, stars, reward, dailyKeys: dailyUsedRef.current, accuracy: finalAcc, cpm: finalCpm, misses: newTK - newCK });
                 } else {
                   setEnemyIdx(nextIdx);
                   setQuestion(pickQuestion(stage, words, practiceQueue.current));
@@ -266,7 +304,9 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
             ⚡ ${cpm !== null ? cpm : '--'}
           </span>
         `}
+        ${dailyLeft > 0 && html`<span class="battle-status__daily">きょうの コイン2ばい あと ${dailyLeft}もじ</span>`}
         <span style=${{ marginLeft:'auto' }}><img class="pixel-icon" src="art/shop/coin.png" alt="コイン" /> ${slot.coins}</span>
+        <span class="battle-status__earned">+${earnedCoins}</span>
       </div>
 
       <!-- バトルゾーン -->
@@ -276,6 +316,9 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
           ${wordEffect && html`<span key=${wordEffect.id} aria-hidden="true"
             class=${'practice-effect practice-effect--' + wordEffect.kind}
             onAnimationEnd=${() => setWordEffect(current => current === wordEffect ? null : current)} />`}
+          ${coinFloats.map(f => html`
+            <div key=${f.id} class="coin-float"><img class="pixel-icon" src="art/shop/coin.png" alt="" />+${f.value}</div>
+          `)}
           <div class="battle-hero__label">リトルナイト</div>
           <${LittleKnight} key=${reaction.id} weapon=${slot.weapon} armor=${slot.armor} pose=${reaction.pose} />
         </div>
