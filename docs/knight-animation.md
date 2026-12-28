@@ -115,7 +115,7 @@
 | 4 | `hat` のこうげきB・ミス・マグナムを生成（OKが出たこうげきAを一緒に添付） | 同上 |
 | 5 | ツールで書き出し（PNG＋JSON）→ ゲームに組み込み（`hat` のみ） | Claude |
 | 6 | 実際に打って速さ・見え方を確認 | ユーザー |
-| 7 | 残りの防具を作るか判断。作る場合は §6.6 の依頼文で「服だけ描き替え」 | ユーザー → ChatGPT |
+| 7 | 残りの防具を §6.6 の依頼文で「服だけ描き替え」（1防具 = 1会話で4枚） | ChatGPT → ツールで確認 |
 
 ### ChatGPT との会話の分け方（1会話で数枚が限度のため）
 
@@ -137,6 +137,42 @@
 | hat_attackB | OK | 4.8px | こうげきAと同じ大きさ。全コマ顔が見える。下段が約21px下にずれていたがツールで自動補正。剣の角度 -121°→-113°→118°→41°→38°→44° で A からの連続技として自然につながる |
 | hat_damage | OK | 5.3px | A/Bより約1.1倍大きい（1ドットを 5.3px にすると待機ポーズと同じ）。目の「><」・汗・よろけが分かりやすい。下段が約24px下にずれていたがツールで自動補正 |
 | hat_shoot | OK | 4.8px | 狙う(90°)→反動(60°)→戻り(76°)→戻り(90°)。仮の銃の握りが銃身の下にあるため、向きは銃身の軸から取る（ツール対応済み） |
+| helmet_attackA | OK | 4.8px | hat をなぞる方式で成功。剣の角度は hat と同じ（45°/-90°/45°/121°/121°/45°）、大きさも hat と同じ |
+| helmet_attackB | OK | 4.8px | 剣の角度は hat と同じ（-121°/-113°/118°/41°/39°/44°）。下段の足元ずれ 21px は自動補正 |
+| helmet_damage | OK | 5.3px | 剣の角度は hat とほぼ同じ（72°/71°/78°/73°）。「><」の目・汗・よろけもそのまま。下段の足元ずれ 24px は自動補正 |
+| helmet_shoot | OK | 4.8px | 角度は hat と同じ（90°/60°/76°/90°）。→ helmet 4枚をゲームに組み込み済み |
+| cape_attackA | OK | 4.8px | 角度は hat と同じ（45°/-90°/45°/121°/121°/45°）。コマ5・6の首元に赤いスカーフの名残が数ドットあるが、ゲームの大きさでは目立たないので許容 |
+| cape_attackB | OK | 4.8px | 角度は hat と同じ（-121°/-113°/118°/41°/39°/44°）。「No red scarf」の1行を足したらスカーフの名残は出なかった |
+| cape_damage | OK | 5.3px | 角度は hat とほぼ同じ（72°/71°/78°/73°）。表情・汗・よろけもそのまま |
+| cape_shoot | 作り直し | 4.8px | 依頼文の誤りで肩の赤いマントが消えていたため、マント版（`*_mantle`）で4枚とも作り直した。最初の版は `raw/cape_*_old.png` |
+| cape_attackA_mantle | OK | 4.8px | 肩の赤いマントを指示し直して作り直し。6コマともマントあり、角度は hat と同じ |
+| cape_attackB_mantle | OK | 4.8px | 6コマともマントあり、角度は hat と同じ（-121°/-113°/118°/41°/39°/44°） |
+| cape_damage_mantle | OK | 5.3px | 4コマともマントあり、角度は hat とほぼ同じ（72°/71°/78°/73°）。表情・汗・よろけもそのまま |
+| cape_shoot_mantle | OK | 4.8px | 角度は hat と同じ。→ マント版4枚を `cape_*.png` としてゲームに組み込み済み |
+| vest_attackA | OK | 4.8px | キルトのベスト・ボタン・ベルト・明るい袖が参照どおり。角度は hat と同じ |
+| vest_attackB | OK | 4.8px | 6コマとも服が参照どおり。角度は hat と同じ（-121°/-113°/118°/41°/39°/44°） |
+| vest_damage | OK | 5.3px | 4コマとも服が参照どおり。角度は hat とほぼ同じ（72°/71°/78°/73°）。表情・汗・よろけもそのまま |
+| vest_shoot | OK | 4.8px | 角度は hat と同じ（90°/60°/76°/90°）。→ vest 4枚をゲームに組み込み済み |
+| robe_attackA | OK | 4.8px | 生成は問題なし。ツールが紫のローブをマゼンタ背景と誤判定して消していたので修正（背景とつながった紫だけ消す・枠線の判定を (150,0,150) 付近に限定）。角度は hat と同じ |
+| robe_attackB | OK | 4.8px | コマ2のローブ内に純粋なマゼンタの点が1つあり穴が開いたので、ツールを修正（背景の広がりは外周か大きな塊からだけ）。角度は hat と同じ |
+| robe_damage | OK | 5.3px | 4コマともローブが残り、角度は hat とほぼ同じ（72°/71°/78°/73°）。表情・汗・よろけもそのまま |
+| robe_shoot | OK | 4.8px | 角度は hat と同じ（90°/60°/76°/90°）。→ robe 4枚をゲームに組み込み済み |
+| divine_attackA | OK | 4.8px | 銀の鎧・紫のマント・金の十字が参照どおり。背景に薄いムラ（252,7,251 など）があるが純粋なマゼンタの範囲内で問題なし。角度は hat と同じ |
+| divine_attackB | OK | 4.8px | 6コマとも鎧・マント・胴着が参照どおり。角度は hat と同じ（-121°/-113°/118°/41°/39°/44°） |
+| divine_damage | OK | 5.3px | 4コマとも鎧・マントが参照どおり。角度は hat とほぼ同じ（72°/71°/78°/73°）。表情・汗・よろけもそのまま |
+| divine_shoot | OK | 4.8px | 角度は hat と同じ（90°/60°/76°/90°）。→ divine 4枚をゲームに組み込み済み |
+| radiant_attackA | OK | 4.8px | 金の鎧・白いマント・白い前垂れが参照どおり、光の演出なし。角度は hat と同じ |
+| radiant_attackB | OK | 4.8px | 6コマとも金の鎧・白いマントが参照どおり。角度は hat と同じ（-121°/-113°/118°/41°/39°/44°） |
+| radiant_damage | OK | 5.3px | 4コマとも金の鎧・白いマントが参照どおり。角度は hat とほぼ同じ（72°/71°/78°/73°）。表情・汗・よろけもそのまま |
+| radiant_shoot | OK | 4.8px | 角度は hat と同じ（90°/60°/76°/90°）。→ radiant 4枚をゲームに組み込み済み |
+| armor_attackA | OK | 4.8px | 鉄の盾が参照と同じ側で体に引き寄せてあり、柄・刃を隠していない。角度は hat と同じ |
+| armor_attackB | OK | 4.8px | 盾が柄・刃を隠していない（コマ1・2は柄が盾の左端のすぐ外）。角度は hat と同じ（-121°/-113°/118°/41°/39°/44°） |
+| armor_damage | OK | 5.3px | 4コマとも盾・スカーフあり、柄を隠していない。角度は hat とほぼ同じ（72°/71°/78°/73°）。表情・汗・よろけもそのまま |
+| armor_shoot | OK | 4.8px | 角度は hat と同じ（90°/60°/76°/90°）。→ armor 4枚をゲームに組み込み済み |
+| shield_attackA | OK | 4.8px | 聖なる盾・青いスカーフ・青白の胴着が参照どおり。盾の青や胴着の水色の十字は刃と誤検出されなかった。角度は hat と同じ |
+| shield_attackB | OK | 4.8px | 盾が柄・刃を隠していない（コマ1・2は柄が盾の左端のすぐ外）。角度は hat と同じ（-121°/-113°/118°/41°/39°/44°） |
+| shield_damage | OK | 5.3px | 4コマとも聖なる盾・青いスカーフ・胴着あり、柄を隠していない。角度は hat とほぼ同じ（72°/71°/78°/73°）。表情・汗・よろけもそのまま |
+| shield_shoot | OK | 4.8px | 角度は hat と同じ（90°/60°/76°/90°）。→ shield 4枚をゲームに組み込み済み。これで全9防具そろった |
 
 ### 確認ツールの使い方
 
@@ -311,21 +347,69 @@ Frame 4 - Recover: relaxing back toward the standing pose of image 1.
 
 （この後に §6.1 を付ける）
 
-### 6.6 残りの防具（「服だけ描き替え」、組み込み確認後に判断）
+### 6.6 残りの防具（「服だけ描き替え」）
 
-添付: image 1 = `ref_<防具>_448x384.png`、image 2 = OKが出た hat のシート
+hat の生成画像（`tools/knight-anim/raw/hat_*.png`）をなぞって服だけ替えてもらう。
+ポーズ・位置・大きさ・仮の剣が hat と同じになるので、確認ツールの「生成画像の1ドット」も hat と同じ値（A/B/マグナム 4.8、ミス 5.3）が使える。
+
+**会話の分け方**: 1防具 = 1会話で4枚。依頼文は4枚とも同じで、添付する image 2 だけ替える。
+
+| 順 | 添付 image 2 | 保存名 |
+|---|------------|-------|
+| 1 | `raw/hat_attackA.png` | `raw/<防具>_attackA.png` |
+| 2 | `raw/hat_attackB.png` | `raw/<防具>_attackB.png` |
+| 3 | `raw/hat_damage.png` | `raw/<防具>_damage.png` |
+| 4 | `raw/hat_shoot.png` | `raw/<防具>_shoot.png` |
+
+image 1 はどの回も `refs/ref_<防具>_448x384.png`（毎回添付し直す）。
+
+**進める順番**（崩れにくい順）: helmet → cape → vest → robe → divine → radiant → armor → shield
+
+**依頼文**（`<防具>` `<動き>` を置き換え、`<OUTFIT>` `<REMOVE>` を下の表の英文に置き換える。ChatGPT が play-keyboard 配下を読めるので、画像はパスで指定する）
 
 ```
-Image 1 is the character reference wearing a different outfit.
-Image 2 is the approved animation sheet of the same knight in another outfit.
+I am making sprite sheets for a pixel-art game. Use these two images:
+Image 1: tools/knight-anim/refs/ref_<防具>_448x384.png
+  = character reference of the knight in a new outfit.
+Image 2: tools/knight-anim/raw/hat_<動き>.png
+  = an approved animation sheet of the SAME knight in his old outfit (traveler clothes).
 
-Redraw image 2 with ONLY the outfit changed to match image 1.
-Keep every pose, every position, the image size, the cell layout, the placeholder sword
-(flat cyan #00FFFF blade, flat green #00FF00 handle) and the magenta background EXACTLY the same.
-If the outfit has a shield, he keeps the shield on his left arm, pulled close to his body.
+TASK: Redraw image 2 with ONLY the outfit changed to match image 1.
+
+KEEP EXACTLY THE SAME AS IMAGE 2
+- Output size exactly 1536 x 1024 pixels (landscape). One image.
+- The position of every knight, every pose, the body size and the helmet size.
+  Trace over image 2. Do not move, shrink or enlarge any frame.
+- The boot soles at exactly the same height as in image 2 in every frame.
+- The placeholder sword: blade one flat cyan #00FFFF, handle one flat green #00FF00,
+  at the same position and angle. Do not draw a real sword or gun.
+  Nothing may cover the green handle or the cyan blade.
+- The helmet with red plume, the dark visor with two glowing yellow eyes,
+  and the expression of each frame (squinting eyes, sweat drops if present).
+- One flat solid magenta #FF00FF background everywhere.
+  No ground, no shadow, no dust, no speed lines, no effects, no text, no guide lines.
+
+CHANGE TO MATCH IMAGE 1
+- Everything worn below the helmet: <OUTFIT>
+- Remove anything from image 2 that image 1 does not have. <REMOVE>
+
+STYLE
+- Pixel art with the same pixel size and outline style as image 2.
+  Hard edges, no anti-aliasing, no blur, no motion blur, no smear effects.
 ```
 
-（この後に §6.1 を付ける）
+| 防具 | `<OUTFIT>` | `<REMOVE>` |
+|-----|-----------|-----------|
+| helmet（きのよろい） | `a brown leather-and-wood armored tunic with shoulder pads and a belt, olive green trousers and brown boots.` | `No backpack, no bag, no red scarf.` |
+| cape（くさりかたびら） | `a gray chain mail shirt with a brown leather belt, brown trousers and brown boots, and a short red cloth mantle over both shoulders (as in image 1). The red mantle stays on the shoulders in every frame.` | `No backpack, no bag.` |
+| vest（ぼうだんチョッキ） | `a dark gray padded quilted vest with a brown belt over a light shirt, dark trousers and brown boots.` | `No backpack, no bag, no red scarf.` |
+| robe（まほうのローブ） | `a long purple mage robe with gold trim, a small red gem brooch at the collar, a gold star emblem on the chest and a wide hood collar. The robe hem flows with the motion but stays inside the cell.` | `No backpack, no bag, no red scarf.` |
+| divine（しんせいのよろい） | `silver plate armor with gold trim and big shoulder plates, a purple tabard with a gold cross, and a short purple cape. The cape flows with the motion but stays inside the cell.` | `No backpack, no bag, no red scarf.` |
+| radiant（ひかりのよろい） | `shining gold plate armor with big shoulder plates, a white cape and a white tabard. No glow effects or light rays. The cape flows with the motion but stays inside the cell.` | `No backpack, no bag, no red scarf.` |
+| armor（てつのたて） | `the same traveler clothes and the same red scarf as image 2, PLUS the gray iron kite shield from image 1 strapped to his arm on the same side as in image 1. The shield stays close to his body and moves with that arm. It must never cover the green handle or the cyan blade.` | `No backpack.` |
+| shield（せいなるたて） | `a blue scarf, a blue and white tabard with a brown belt, PLUS the gold-trimmed blue holy shield with a white cross from image 1, strapped to his arm on the same side as in image 1. The shield stays close to his body and moves with that arm. It must never cover the green handle or the cyan blade.` | `No backpack, no bag, no red scarf.` |
+
+- `<OUTFIT>` を書く前に必ず参照画像を拡大して小物（スカーフ・マント・ブローチ等）を確認する。cape は肩の赤いマントを見落として「No red scarf」と指示したため、こうげきB以降でマントが消えた
 
 ### 6.7 うまくいかなかったときの修正依頼
 

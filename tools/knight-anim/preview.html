@@ -145,18 +145,63 @@ function processSheet(img, anim) {
     const data = fctx.getImageData(sx, sy, sw, sh);
     const d = data.data;
     let cyanPts = [], greenPts = [], bodyPts = [];
-    const cls = new Uint8Array(sw * sh);  // 0: 背景 1: 体 2: シアン候補 3: 緑候補
+    const cls = new Uint8Array(sw * sh);  // 0: 背景 1: 体 2: シアン候補 3: 緑候補 4: 背景かもしれない紫
     for (let i = 0, p = 0; i < d.length; i += 4, p++) {
       const r = d[i], g = d[i + 1], b = d[i + 2];
       const x = p % sw, y = (p / sw) | 0;
-      if (isMagenta(r, g, b)) { d[i + 3] = 0; continue; }
+      // はっきりしたマゼンタだけをその場で背景にする。紫っぽい色は、背景とつながっているときだけ消す（紫のローブを残すため）
+      if (r > 200 && b > 200 && g < 80) { d[i + 3] = 0; cls[p] = 5; continue; }
+      if (isMagenta(r, g, b)) { cls[p] = 4; continue; }
       // 余白部分は、いちばん近い枠がこのコマのときだけ拾う（隣のコマからはみ出た剣先などを除く）
       if (nearestCell((sx + x) / k, (sy + y) / k) !== idx) { d[i + 3] = 0; continue; }
       if (isCyan(r, g, b)) { cls[p] = 2; continue; }
       if (isGreen(r, g, b)) { cls[p] = 3; continue; }
       // 枠線・基準線（濃い紫）が写り込んだ場合も消す
-      if (r > 60 && b > 60 && g < 40 && Math.abs(r - b) < 40 && r < 170) { d[i + 3] = 0; continue; }
+      if (r > 120 && r < 180 && b > 120 && b < 180 && g < 15 && Math.abs(r - b) < 25) { cls[p] = 4; continue; }  // テンプレートの枠線 (150,0,150)
       cls[p] = 1;
+    }
+    {
+      // 背景からつながっている紫の候補（cls 4）だけを背景にする。体の輪郭の内側の紫は体として残す。
+      // 広げはじめるのは「外周につながる背景」と「大きなマゼンタの塊（腕と体のすき間など）」だけ。
+      // 服の中にぽつんと混じったマゼンタの点（cls 5 の小さな塊）からは広げない
+      const BG = c => c === 0 || c === 5;
+      const reached = new Uint8Array(sw * sh);
+      const flood = seeds => {
+        const queue = seeds.filter(p => !reached[p]);
+        queue.forEach(p => { reached[p] = 1; });
+        for (let qi = 0; qi < queue.length; qi++) {
+          const p = queue[qi], x = p % sw, y = (p / sw) | 0;
+          for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+            if (nx < 0 || ny < 0 || nx >= sw || ny >= sh) continue;
+            const q = ny * sw + nx;
+            if (reached[q] || !(BG(cls[q]) || cls[q] === 4)) continue;
+            reached[q] = 1; queue.push(q);
+          }
+        }
+      };
+      const border = [];
+      for (let x = 0; x < sw; x++) border.push(x, (sh - 1) * sw + x);
+      for (let y = 0; y < sh; y++) border.push(y * sw, y * sw + sw - 1);
+      flood(border.filter(p => BG(cls[p]) || cls[p] === 4));
+      // 外周に届かなかったマゼンタの塊：大きいもの（すき間）だけ背景として広げる
+      const seen5 = new Uint8Array(sw * sh);
+      for (let p0 = 0; p0 < cls.length; p0++) {
+        if (cls[p0] !== 5 || reached[p0] || seen5[p0]) continue;
+        const pts = [p0], st = [p0]; seen5[p0] = 1;
+        while (st.length) {
+          const p = st.pop(), x = p % sw, y = (p / sw) | 0;
+          for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+            if (nx < 0 || ny < 0 || nx >= sw || ny >= sh) continue;
+            const q = ny * sw + nx;
+            if (!seen5[q] && cls[q] === 5) { seen5[q] = 1; st.push(q); pts.push(q); }
+          }
+        }
+        if (pts.length >= 60) flood(pts);
+      }
+      for (let p = 0; p < cls.length; p++) {
+        if (cls[p] === 5) cls[p] = 0;  // マゼンタは塊の大小にかかわらず透明（小さな点は縮小で埋もれる）
+        else if (cls[p] === 4) { if (reached[p]) { cls[p] = 0; d[p * 4 + 3] = 0; } else cls[p] = 1; }
+      }
     }
     // つながった塊ごとに分ける。刃 = いちばん大きいシアンの塊（汗の粒など小さな水色は体の一部として残す）
     const components = kind => {
@@ -210,6 +255,13 @@ function processSheet(img, anim) {
     sctx.imageSmoothingEnabled = true; sctx.imageSmoothingQuality = 'high';
     sctx.drawImage(tmp, 0, 0, lw, lh);
     const sd = sctx.getImageData(0, 0, lw, lh);
+    const solid = new Uint8Array(lw * lh);
+    for (let p = 0; p < lw * lh; p++) solid[p] = sd.data[p * 4 + 3] >= 128 ? 1 : 0;
+    const atEdge = p => {  // 透明な場所に接している（＝背景との境目）
+      const x = p % lw, y = (p / lw) | 0;
+      return x === 0 || y === 0 || x === lw - 1 || y === lh - 1 ||
+        !solid[p - 1] || !solid[p + 1] || !solid[p - lw] || !solid[p + lw];
+    };
     for (let i = 0; i < sd.data.length; i += 4) {
       const a = sd.data[i + 3];
       if (a >= 128) {
@@ -219,7 +271,7 @@ function processSheet(img, anim) {
         sd.data[i] = r; sd.data[i + 1] = g; sd.data[i + 2] = b; sd.data[i + 3] = 255;
         // 背景のマゼンタ・仮の剣の緑/シアンが混ざった縁の色を消す
         const greenish = g > r + 40 && g > b + 40;
-        const magentaish = r > 140 && b > 120 && g < 0.6 * Math.min(r, b);
+        const magentaish = r > 140 && b > 120 && g < 0.6 * Math.min(r, b) && atEdge(i / 4);
         if (greenish || magentaish) sd.data[i + 3] = 0;
       } else sd.data[i + 3] = 0;
     }
