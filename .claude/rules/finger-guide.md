@@ -5,14 +5,14 @@ description: キーボードガイドの指色分け・手SVGコンポーネン�
 
 ## 指の色分けシステム
 
-左右同色・指ごとに4色で統一。
+左右同色・指ごとに4色で統一（実機のカラーキーボードに合わせた配色）。
 
 | 指 | 色 | カラーコード | 担当キー（左手） | 担当キー（右手） |
 |----|----|-----------|--------------|--------------| 
-| 人差し指 | 黄 | `#FFD700` | R F V T G B | Y H N U J M |
-| 中指 | 緑 | `#4CAF50` | E D C | I K , |
-| 薬指 | 青 | `#5BB8FF` | W S X | O L . |
-| 小指 | 紫 | `#AB47BC` | Q A Z | P ; / |
+| 人差し指 | 黄 | `#FFB300` | R F V T G B | Y H N U J M |
+| 中指 | 青 | `#3D7BE0` | E D C | I K , |
+| 薬指 | 赤 | `#E8453C` | W S X | O L . |
+| 小指 | 緑 | `#22A97A` | Q A Z | P ; / - |
 | 親指 | グレー | `#90A4AE` | スペース（対象外） | スペース（対象外） |
 
 ### キーと指の対応マップ（実装用）
@@ -40,10 +40,10 @@ export const KEY_FINGER = {
 };
 
 export const FINGER_COLOR = {
-  L_INDEX:'#FFD700', R_INDEX:'#FFD700',
-  L_MIDDLE:'#4CAF50', R_MIDDLE:'#4CAF50',
-  L_RING:'#5BB8FF',  R_RING:'#5BB8FF',
-  L_PINKY:'#AB47BC', R_PINKY:'#AB47BC',
+  L_INDEX:'#FFB300', R_INDEX:'#FFB300',
+  L_MIDDLE:'#3D7BE0', R_MIDDLE:'#3D7BE0',
+  L_RING:'#E8453C',  R_RING:'#E8453C',
+  L_PINKY:'#22A97A', R_PINKY:'#22A97A',
 };
 ```
 

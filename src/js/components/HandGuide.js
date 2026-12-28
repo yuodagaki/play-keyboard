@@ -1,10 +1,10 @@
 import { html } from 'https://esm.sh/htm/react';
 
 export const FINGER_COLOR = {
-  INDEX:  '#FFD700',
-  MIDDLE: '#4CAF50',
-  RING:   '#5BB8FF',
-  PINKY:  '#AB47BC',
+  INDEX:  '#FFB300',
+  MIDDLE: '#3D7BE0',
+  RING:   '#E8453C',
+  PINKY:  '#22A97A',
 };
 
 export const KEY_FINGER = {

@@ -3,7 +3,8 @@ import { useState } from 'https://esm.sh/react';
 import { HandGuide, KEY_FINGER, FINGER_COLOR } from './HandGuide.js';
 
 const KB_ROWS = [
-  ['Q','W','E','R','T','Y','U','I','O','P','-'],
+  ['-'],
+  ['Q','W','E','R','T','Y','U','I','O','P'],
   ['A','S','D','F','G','H','J','K','L',';'],
   ['Z','X','C','V','B','N','M',',','.'],
 ];
@@ -15,9 +16,9 @@ function keyColor(key, nextChar, availKeys) {
   const isAvail = availKeys.has(key);
   if (isNext || isAvail) {
     const fingerId = KEY_FINGER[key];
-    if (!fingerId) return '#5BB8FF';
+    if (!fingerId) return FINGER_COLOR.MIDDLE;
     const type = fingerId.replace('L_','').replace('R_','');
-    return FINGER_COLOR[type] ?? '#5BB8FF';
+    return FINGER_COLOR[type] ?? FINGER_COLOR.MIDDLE;
   }
   return '#CFD8DC';
 }
@@ -41,7 +42,7 @@ function keyShadow(key, nextChar, availKeys) {
     const fingerId = KEY_FINGER[key];
     if (!fingerId) return '0 3px 0 #1E88E5';
     const type = fingerId.replace('L_','').replace('R_','');
-    const colors = { INDEX:'#F9A825', MIDDLE:'#388E3C', RING:'#1E88E5', PINKY:'#7B1FA2' };
+    const colors = { INDEX:'#E08E00', MIDDLE:'#2A5DB5', RING:'#B92E27', PINKY:'#17805B' };
     return `0 3px 0 ${colors[type] ?? '#1E88E5'}`;
   }
   return '0 2px 0 #B0BEC5';
@@ -69,7 +70,7 @@ export function KeyboardGuide({ nextChar, availableKeys, flashError }) {
 
         <div class="keyboard-rows">
           ${KB_ROWS.map((row, ri) => html`
-            <div key=${ri} class="keyboard-row keyboard-row--${ri + 1}">
+            <div key=${ri} class="keyboard-row keyboard-row--${ri}">
               ${row.map(k => {
                 const isNext  = k === upperNext;
                 const isAvail = availKeys.has(k);

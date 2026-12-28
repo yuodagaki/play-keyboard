@@ -11,10 +11,10 @@
   --color-border: #E0E0E0;
   --color-header-bg: linear-gradient(90deg, #1A237E, #283593);
 
-  --finger-index: #FFD700;
-  --finger-middle: #4CAF50;
-  --finger-ring: #5BB8FF;
-  --finger-pinky: #AB47BC;
+  --finger-index: #FFB300;
+  --finger-middle: #3D7BE0;
+  --finger-ring: #E8453C;
+  --finger-pinky: #22A97A;
   --finger-inactive: #CFD8DC;
 
   --font-main: 'Noto Sans JP', sans-serif;
