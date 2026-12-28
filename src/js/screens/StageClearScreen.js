@@ -12,6 +12,7 @@ import { Confetti } from '../components/Confetti.js';
 import { playSound } from '../utils/sound.js';
 
 import { STAR_MULTIPLIER } from '../utils/reward.js';
+import { itemArt } from '../utils/equipment.js';
 
 function rewardLines(reward, stars) {
   return [
@@ -175,7 +176,7 @@ export function StageClearScreen({ result, slot, onOpenShop, onNext, onWorldMap,
           </div>`}
         </div>
         ${wish && html`<div class="result-wish">
-          <img src=${'art/' + (wish.atk ? 'forest/' : 'shop/') + wish.id + '.png'} alt="" />
+          <img src=${itemArt(wish)} alt="" style=${wish.tint ? { filter: wish.tint } : undefined} />
           <${PixelText}>${wish.name + (canBuyWish ? ' が かえるよ！' : ' まで あと ' + (wish.cost - slot.coins) + 'まい')}<//>
         </div>`}
         <!-- ヒーロー -->

@@ -6,6 +6,7 @@ import { CaveSprite, caveNames } from '../components/CaveSprites.js';
 import { LittleKnight, useKnightReaction } from '../components/LittleKnight.js';
 import { ForestBoar } from '../components/ForestSprites.js';
 import { html } from 'https://esm.sh/htm/react';
+import { baseItemId } from '../utils/equipment.js';
 import { useState, useEffect, useRef } from 'https://esm.sh/react';
 import { EnemySVG } from '../components/EnemySVG.js';
 import { KeyboardGuide } from '../components/KeyboardGuide.js';
@@ -114,7 +115,7 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
     onBack({ stageId, reward, dailyKeys: dailyUsedRef.current, maxCombo: maxComboRef.current });
   };
 
-  const atk = WEAPON_ATK[slot.weapon] ?? 1;
+  const atk = WEAPON_ATK[baseItemId(slot.weapon)] ?? 1;
 
 
   // Load stage (and words if needed)

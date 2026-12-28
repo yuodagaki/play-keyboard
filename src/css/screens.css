@@ -1665,3 +1665,12 @@
 
 .result-combo { display: flex; justify-content: center; gap: 12px; }
 .stage-popup__combo { font-weight: 900; }
+
+/* いろちがい: もとの装備を もっていないときの かぎ表示 */
+.shop-item__locked {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-muted);
+  font-weight: 900;
+}

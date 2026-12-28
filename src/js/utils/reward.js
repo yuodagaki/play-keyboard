@@ -1,4 +1,5 @@
 // コイン報酬の計算ルール（→ .claude/rules/reward-system.md）
+import { baseItemId } from './equipment.js';
 
 export const ARMOR_BONUS = { hat:0.1, helmet:0.2, cape:0.3, armor:0.4, robe:0.5, shield:0.6, divine:0.7, vest:0.8, radiant:0.9 };
 
@@ -77,7 +78,7 @@ export function keyCoinValue(stage, isDailyBonus) {
 export function calcStageReward({ stage, stars, keyCoins, comboCoins = 0, armor, previous = {}, cpm = 0 }) {
   const cleared = stars > 0;
   const clearCoins = cleared ? Math.floor(stage.coinReward * STAR_MULTIPLIER[stars]) : 0;
-  const armorPct = ARMOR_BONUS[armor] ?? 0;
+  const armorPct = ARMOR_BONUS[baseItemId(armor)] ?? 0;
   const armorCoins = Math.floor((keyCoins + clearCoins) * armorPct);
   const perfectBonus = cleared && stars === 3 && (previous.stars ?? 0) < 3 ? stage.coinReward * 2 : 0;
   const prevBest = previous.bestCpm ?? 0;

@@ -1,5 +1,6 @@
 import { RomajiGuide } from '../components/RomajiGuide.js';
 import { html } from 'https://esm.sh/htm/react';
+import { baseItemId } from '../utils/equipment.js';
 import { useState, useEffect, useRef } from 'https://esm.sh/react';
 import { LittleKnight, useKnightReaction } from '../components/LittleKnight.js';
 import { ForestBoar } from '../components/ForestSprites.js';
@@ -171,7 +172,7 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
 
         // 10-char attack
         if (newCharCount % ENDLESS.ATTACK_EVERY_N === 0) {
-          const atk = (WEAPON_ATK[slot.weapon] ?? 1) + heroAtkBonus;
+          const atk = (WEAPON_ATK[baseItemId(slot.weapon)] ?? 1) + heroAtkBonus;
           const newEnemyHP = Math.max(0, enemyHP - atk);
 
           reactKnight('attack');
@@ -186,7 +187,7 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
 
           if (newEnemyHP <= 0) {
             const baseXP = isBoss ? ENDLESS.XP_BOSS : ENDLESS.XP_MOB;
-            const xpGain = Math.ceil(baseXP * (ARMOR_XP_MULT[slot.armor] ?? 1.0));
+            const xpGain = Math.ceil(baseXP * (ARMOR_XP_MULT[baseItemId(slot.armor)] ?? 1.0));
             handleEnemyDeath(xpGain, newCharCount);
             return;
           }
@@ -344,7 +345,7 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
   const striking = flashEnemy && progress === 0;
   const litSegments = striking ? ENDLESS.ATTACK_EVERY_N : progress;
   const nextChar     = guide[typed.length]?.toUpperCase() ?? '';
-  const heroAtk      = (WEAPON_ATK[slot.weapon] ?? 1) + heroAtkBonus;
+  const heroAtk      = (WEAPON_ATK[baseItemId(slot.weapon)] ?? 1) + heroAtkBonus;
   const encounter = encounters[(loop - 1) % encounters.length];
   const actor = isBoss ? encounter.boss : encounter.mobs[mobCount % encounter.mobs.length];
   const enemyDisplayName = encounter.names[actor];

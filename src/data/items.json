@@ -11,122 +11,284 @@
       "id": "iron",
       "name": "鉄の剣",
       "atk": 2,
-      "cost": 100,
+      "cost": 550,
       "desc": "すこしつよい。こうげき +2"
     },
     {
       "id": "flame",
       "name": "炎の剣",
       "atk": 3,
-      "cost": 280,
+      "cost": 2300,
       "desc": "ほのおがでる！こうげき +3"
     },
     {
       "id": "thunder",
       "name": "かみなりの剣",
       "atk": 4,
-      "cost": 550,
+      "cost": 2550,
       "desc": "いなずまがはしる！こうげき +4"
     },
     {
       "id": "ice",
       "name": "こおりの剣",
       "atk": 5,
-      "cost": 900,
+      "cost": 2800,
       "desc": "ひえひえ！こうげき +5"
     },
     {
       "id": "dragon",
       "name": "りゅうの剣",
       "atk": 6,
-      "cost": 1500,
+      "cost": 3100,
       "desc": "りゅうのちからを宿す。こうげき +6"
     },
     {
       "id": "legendary",
       "name": "でんせつの剣",
       "atk": 7,
-      "cost": 2500,
+      "cost": 3400,
       "desc": "つよさのきわみ！こうげき +7"
     },
     {
       "id": "lightsaber",
       "name": "ライトセイバー",
       "atk": 8,
-      "cost": 3600,
+      "cost": 3700,
       "desc": "ひかりのやいば！こうげき +8"
     },
     {
       "id": "magnum",
       "name": "マグナム",
       "atk": 9,
-      "cost": 5000,
+      "cost": 4100,
       "desc": "ほしのだんがとびだす！こうげき +9"
+    },
+    {
+      "id": "wooden_alt",
+      "base": "wooden",
+      "name": "あおい木の剣",
+      "atk": 1,
+      "cost": 1800,
+      "tint": "hue-rotate(190deg) saturate(1.4)",
+      "desc": "いろちがい。きほんのけん。こうげき +1"
+    },
+    {
+      "id": "iron_alt",
+      "base": "iron",
+      "name": "オレンジの鉄の剣",
+      "atk": 2,
+      "cost": 1900,
+      "tint": "sepia(1) saturate(5) hue-rotate(-30deg)",
+      "desc": "いろちがい。すこしつよい。こうげき +2"
+    },
+    {
+      "id": "flame_alt",
+      "base": "flame",
+      "name": "あおい炎の剣",
+      "atk": 3,
+      "cost": 2000,
+      "tint": "hue-rotate(190deg) saturate(1.3)",
+      "desc": "いろちがい。ほのおがでる！こうげき +3"
+    },
+    {
+      "id": "thunder_alt",
+      "base": "thunder",
+      "name": "ももいろのかみなりの剣",
+      "atk": 4,
+      "cost": 2100,
+      "tint": "hue-rotate(250deg) saturate(1.3)",
+      "desc": "いろちがい。いなずまがはしる！こうげき +4"
+    },
+    {
+      "id": "ice_alt",
+      "base": "ice",
+      "name": "みどりのこおりの剣",
+      "atk": 5,
+      "cost": 2200,
+      "tint": "hue-rotate(-90deg) saturate(1.3)",
+      "desc": "いろちがい。ひえひえ！こうげき +5"
+    },
+    {
+      "id": "dragon_alt",
+      "base": "dragon",
+      "name": "むらさきのりゅうの剣",
+      "atk": 6,
+      "cost": 2300,
+      "tint": "hue-rotate(150deg) saturate(1.2)",
+      "desc": "いろちがい。りゅうのちからを宿す。こうげき +6"
+    },
+    {
+      "id": "legendary_alt",
+      "base": "legendary",
+      "name": "くろいでんせつの剣",
+      "atk": 7,
+      "cost": 2400,
+      "tint": "brightness(0.55) saturate(1.4) hue-rotate(200deg)",
+      "desc": "いろちがい。つよさのきわみ！こうげき +7"
+    },
+    {
+      "id": "lightsaber_alt",
+      "base": "lightsaber",
+      "name": "ももいろのライトセイバー",
+      "atk": 8,
+      "cost": 2500,
+      "tint": "hue-rotate(160deg) saturate(1.4)",
+      "desc": "いろちがい。ひかりのやいば！こうげき +8"
+    },
+    {
+      "id": "magnum_alt",
+      "base": "magnum",
+      "name": "きんいろのマグナム",
+      "atk": 9,
+      "cost": 2650,
+      "tint": "sepia(1) saturate(3) hue-rotate(5deg) brightness(1.1)",
+      "desc": "いろちがい。ほしのだんがとびだす！こうげき +9"
     }
   ],
   "armors": [
     {
       "id": "hat",
       "name": "たびびとのふく",
-      "coinBonus": 0.10,
+      "coinBonus": 0.1,
       "cost": 0,
       "desc": "コイン +10%"
     },
     {
       "id": "helmet",
       "name": "きのよろい",
-      "coinBonus": 0.20,
-      "cost": 80,
+      "coinBonus": 0.2,
+      "cost": 500,
       "desc": "コイン +20%"
     },
     {
       "id": "cape",
       "name": "くさりかたびら",
-      "coinBonus": 0.30,
-      "cost": 220,
+      "coinBonus": 0.3,
+      "cost": 2100,
       "desc": "コイン +30%"
     },
     {
       "id": "armor",
       "name": "てつのたて",
-      "coinBonus": 0.40,
-      "cost": 450,
+      "coinBonus": 0.4,
+      "cost": 2300,
       "desc": "コイン +40%"
     },
     {
       "id": "robe",
       "name": "まほうのローブ",
-      "coinBonus": 0.50,
-      "cost": 800,
+      "coinBonus": 0.5,
+      "cost": 2550,
       "desc": "コイン +50%"
     },
     {
       "id": "shield",
       "name": "せいなるたて",
-      "coinBonus": 0.60,
-      "cost": 1300,
+      "coinBonus": 0.6,
+      "cost": 2800,
       "desc": "コイン +60%"
     },
     {
       "id": "divine",
       "name": "しんせいのよろい",
-      "coinBonus": 0.70,
-      "cost": 2200,
+      "coinBonus": 0.7,
+      "cost": 3050,
       "desc": "コイン +70%"
     },
     {
       "id": "vest",
       "name": "ぼうだんチョッキ",
       "coinBonus": 0.8,
-      "cost": 3200,
+      "cost": 3400,
       "desc": "コイン +80%"
     },
     {
       "id": "radiant",
       "name": "ひかりのよろい",
       "coinBonus": 0.9,
-      "cost": 4500,
+      "cost": 3700,
       "desc": "コイン +90%"
+    },
+    {
+      "id": "hat_alt",
+      "base": "hat",
+      "name": "みどりのたびびとのふく",
+      "coinBonus": 0.1,
+      "cost": 1600,
+      "tint": "hue-rotate(90deg)",
+      "desc": "いろちがい。コイン +10%"
+    },
+    {
+      "id": "helmet_alt",
+      "base": "helmet",
+      "name": "あおいきのよろい",
+      "coinBonus": 0.2,
+      "cost": 1700,
+      "tint": "hue-rotate(180deg)",
+      "desc": "いろちがい。コイン +20%"
+    },
+    {
+      "id": "cape_alt",
+      "base": "cape",
+      "name": "きんいろのくさりかたびら",
+      "coinBonus": 0.3,
+      "cost": 1800,
+      "tint": "sepia(1) saturate(2.5) hue-rotate(5deg)",
+      "desc": "いろちがい。コイン +30%"
+    },
+    {
+      "id": "armor_alt",
+      "base": "armor",
+      "name": "あかいてつのたて",
+      "coinBonus": 0.4,
+      "cost": 1900,
+      "tint": "sepia(1) saturate(4) hue-rotate(-35deg)",
+      "desc": "いろちがい。コイン +40%"
+    },
+    {
+      "id": "robe_alt",
+      "base": "robe",
+      "name": "あかいまほうのローブ",
+      "coinBonus": 0.5,
+      "cost": 2000,
+      "tint": "hue-rotate(60deg) saturate(1.3)",
+      "desc": "いろちがい。コイン +50%"
+    },
+    {
+      "id": "shield_alt",
+      "base": "shield",
+      "name": "みどりのせいなるたて",
+      "coinBonus": 0.6,
+      "cost": 2100,
+      "tint": "hue-rotate(100deg)",
+      "desc": "いろちがい。コイン +60%"
+    },
+    {
+      "id": "divine_alt",
+      "base": "divine",
+      "name": "みずいろのしんせいのよろい",
+      "coinBonus": 0.7,
+      "cost": 2200,
+      "tint": "hue-rotate(240deg)",
+      "desc": "いろちがい。コイン +70%"
+    },
+    {
+      "id": "vest_alt",
+      "base": "vest",
+      "name": "みどりのぼうだんチョッキ",
+      "coinBonus": 0.8,
+      "cost": 2300,
+      "tint": "hue-rotate(160deg)",
+      "desc": "いろちがい。コイン +80%"
+    },
+    {
+      "id": "radiant_alt",
+      "base": "radiant",
+      "name": "ももいろのひかりのよろい",
+      "coinBonus": 0.9,
+      "cost": 2400,
+      "tint": "hue-rotate(290deg)",
+      "desc": "いろちがい。コイン +90%"
     }
   ],
   "specials": [

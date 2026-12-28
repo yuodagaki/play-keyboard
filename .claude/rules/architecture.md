@@ -25,7 +25,8 @@ src/
 │   ├── main.js             # App コンポーネント、画面ルーティング
 │   ├── utils/
 │   │   ├── romaji.js       # toRomaji() 変換ロジック
-│   │   └── save.js         # 複数セーブスロット管理（→ save-system.md 参照）
+│   │   ├── save.js         # 複数セーブスロット管理（→ save-system.md 参照）
+│   │   └── equipment.js    # 装備の いろちがい（baseItemId / tint）
 │   ├── data/
 │   │   └── loader.js       # JSON fetch & キャッシュ（STAGES, WORLDS, ITEMS）
 │   ├── components/

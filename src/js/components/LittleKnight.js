@@ -1,6 +1,7 @@
 import { html } from 'https://esm.sh/htm/react';
 import { useEffect, useRef, useState } from 'https://esm.sh/react';
 import { knightAnimsSync } from '../data/loader.js';
+import { baseItemId, tintStyle } from '../utils/equipment.js';
 
 const outfits = new Set(['hat', 'helmet', 'cape', 'armor', 'robe', 'shield', 'divine', 'vest', 'radiant']);
 
@@ -55,7 +56,7 @@ function weaponStyle(weapon, grip) {
   };
 }
 
-function FramedKnight({ outfit, weapon, name, anim, data, pose }) {
+function FramedKnight({ outfit, weapon, name, anim, data, pose, bodyTint, bladeTint }) {
   const frame = useFrame(anim);
   const { cell, idleOffset } = data;
   const cellLeft = BODY_LEFT - idleOffset.x * PX;
@@ -71,27 +72,32 @@ function FramedKnight({ outfit, weapon, name, anim, data, pose }) {
         backgroundImage: `url(art/knight/anim/${outfit}_${name}.png)`,
         backgroundSize: `${n * 100}% 100%`,
         backgroundPositionX: `${n > 1 ? frame / (n - 1) * 100 : 0}%`,
+        ...bodyTint,
       }} />
       ${grip && html`<img class=${weapon === 'magnum' ? 'knight-blade knight-magnum' : 'knight-blade'}
-        src=${'art/forest/' + weapon + '.png'} alt="" style=${weaponStyle(weapon, grip)} />`}
+        src=${'art/forest/' + weapon + '.png'} alt="" style=${{ ...weaponStyle(weapon, grip), ...bladeTint }} />`}
     </span>
   `;
 }
 
-export function LittleKnight({ weapon = 'wooden', armor, pose = 'idle', variant = 'A' }) {
-  const outfit = outfits.has(armor) ? armor : 'hat';
+export function LittleKnight({ weapon: weaponId = 'wooden', armor, pose = 'idle', variant = 'A' }) {
+  // いろちがいは もとの装備の絵に 色フィルターをかける（体と武器は べつべつに）
+  const weapon = baseItemId(weaponId);
+  const outfit = outfits.has(baseItemId(armor)) ? baseItemId(armor) : 'hat';
+  const bodyTint = tintStyle(armor);
+  const bladeTint = tintStyle(weaponId);
   const name = animName(pose, variant, weapon);
   const data = knightAnimsSync();
   const anim = name ? data?.armors?.[outfit]?.[name] : null;
   // コマ送りの絵がある防具だけ切り替える（ない防具・動きを減らす設定のときは今までの1枚絵＋CSS）
   if (anim && !prefersReducedMotion()) {
-    return html`<${FramedKnight} outfit=${outfit} weapon=${weapon} name=${name} anim=${anim} data=${data} pose=${pose} />`;
+    return html`<${FramedKnight} outfit=${outfit} weapon=${weapon} name=${name} anim=${anim} data=${data} pose=${pose} bodyTint=${bodyTint} bladeTint=${bladeTint} />`;
   }
   return html`
     <span class=${'knight knight--' + pose} role="img" aria-label="リトルナイト">
-      <img class="knight-body" src=${'art/knight/' + outfit + '.png'} alt="" />
+      <img class="knight-body" src=${'art/knight/' + outfit + '.png'} alt="" style=${bodyTint} />
       <img class=${weapon === 'magnum' ? 'knight-blade knight-magnum' : 'knight-blade'}
-        src=${'art/forest/' + weapon + '.png'} alt="" />
+        src=${'art/forest/' + weapon + '.png'} alt="" style=${bladeTint} />
     </span>
   `;
 }

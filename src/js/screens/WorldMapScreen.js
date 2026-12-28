@@ -9,9 +9,15 @@ import { html } from 'https://esm.sh/htm/react';
 import { useState, useEffect } from 'https://esm.sh/react';
 import { TutorialOverlay } from '../components/TutorialOverlay.js';
 import { stageQuestionPool } from '../data/stageQuestions.js';
-import { getWorlds, getStages, getWords } from '../data/loader.js';
+import { getWorlds, getStages, getWords, itemsSync } from '../data/loader.js';
 import { startBgm, stopBgm, playSound } from '../utils/sound.js';
 import { STAR_MULTIPLIER, dailyKeysLeft, comboBonus } from '../utils/reward.js';
+
+// いまのそうび の なまえ（いろちがいも items.json の name で出す）
+function itemName(id) {
+  const items = itemsSync();
+  return [...(items?.weapons ?? []), ...(items?.armors ?? [])].find(i => i.id === id)?.name ?? id;
+}
 
 function MapStars({ stars }) {
   return [1, 2, 3].map(n => html`
@@ -200,8 +206,8 @@ export function WorldMapScreen({ slot, onSelectStage, onOpenShop, onOpenEndless,
           <div>
             <div style=${{ fontSize:'13px', color:'rgba(255,255,255,0.65)', fontWeight:'700' }}>いまのそうび</div>
             <div style=${{ fontSize:'15px', color:'white', fontWeight:'900' }}>
-              ⚔️ ${{ wooden:'木の剣', iron:'鉄の剣', flame:'炎の剣', thunder:'かみなりの剣', ice:'こおりの剣', dragon:'りゅうの剣', legendary:'でんせつの剣', lightsaber:'ライトセイバー', magnum:'マグナム' }[slot.weapon] ?? slot.weapon}
-              🛡️ ${{ hat:'たびびとのふく', helmet:'きのよろい', cape:'くさりかたびら', armor:'てつのたて', robe:'まほうのローブ', shield:'せいなるたて', divine:'しんせいのよろい', vest:'ぼうだんチョッキ', radiant:'ひかりのよろい' }[slot.armor] ?? slot.armor}
+              ⚔️ ${itemName(slot.weapon)}
+              🛡️ ${itemName(slot.armor)}
             </div>
           </div>
         </div>
