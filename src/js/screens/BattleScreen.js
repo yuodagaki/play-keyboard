@@ -6,7 +6,7 @@ import { CaveSprite, caveNames } from '../components/CaveSprites.js';
 import { LittleKnight, useKnightReaction } from '../components/LittleKnight.js';
 import { ForestBoar } from '../components/ForestSprites.js';
 import { html } from 'https://esm.sh/htm/react';
-import { baseItemId } from '../utils/equipment.js';
+import { weaponAtk } from '../utils/equipment.js';
 import { useState, useEffect, useRef } from 'https://esm.sh/react';
 import { EnemySVG } from '../components/EnemySVG.js';
 import { KeyboardGuide } from '../components/KeyboardGuide.js';
@@ -21,7 +21,6 @@ const ENEMY_NAMES = {
   slime: 'スライム', mushroom: 'キノコ', goblin: 'ゴブリン',
   bat: 'コウモリ', skeleton: 'ガイコツ', golem: 'ゴーレム',
 };
-const WEAPON_ATK  = { wooden:1, iron:2, flame:3, thunder:4, ice:5, dragon:6, legendary:7, lightsaber:8, magnum:9 };
 
 function hpColor(hp, max) {
   const r = hp / max;
@@ -115,7 +114,7 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
     onBack({ stageId, reward, dailyKeys: dailyUsedRef.current, maxCombo: maxComboRef.current });
   };
 
-  const atk = WEAPON_ATK[baseItemId(slot.weapon)] ?? 1;
+  const atk = weaponAtk(slot.weapon);
 
 
   // Load stage (and words if needed)

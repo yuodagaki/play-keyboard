@@ -1674,3 +1674,7 @@
   color: var(--color-muted);
   font-weight: 900;
 }
+
+/* エンドレス: ゆうしゃの HP バーの 下に コンボを出す */
+.endless-screen .combo-counter { top: 60px; }
+.endless-screen .combo-burst { top: 76px; }

@@ -1,0 +1,12 @@
+{
+  "name": "e2e-balance",
+  "private": true,
+  "type": "module",
+  "description": "子供役のボットが本物のゲームを通しでプレイして、コインと買い物の進み方を記録する",
+  "scripts": {
+    "play": "node play.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  }
+}

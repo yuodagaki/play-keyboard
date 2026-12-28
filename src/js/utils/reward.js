@@ -1,5 +1,5 @@
 // コイン報酬の計算ルール（→ .claude/rules/reward-system.md）
-import { baseItemId } from './equipment.js';
+import { baseItemId, armorCoinBonus } from './equipment.js';
 
 export const ARMOR_BONUS = { hat:0.1, helmet:0.2, cape:0.3, armor:0.4, robe:0.5, shield:0.6, divine:0.7, vest:0.8, radiant:0.9 };
 
@@ -73,12 +73,31 @@ export function keyCoinValue(stage, isDailyBonus) {
   return stage.coinPerKey * (isDailyBonus ? DAILY_BONUS_MULTIPLIER : 1);
 }
 
+// items.json が読めているときは そこから（いろちがいは +5%）。読めていない Node の試算などでは もとの表から
+function armorPctOf(armor) {
+  return armorCoinBonus(armor) || (ARMOR_BONUS[baseItemId(armor)] ?? 0);
+}
+
+// エンドレスの報酬内訳（もじコイン・たおしたコインに そうびボーナス。コンボボーナスは そのまま）
+export function calcEndlessReward({ keyCoins, killCoins, comboCoins = 0, armor }) {
+  const armorPct = armorPctOf(armor);
+  const armorCoins = Math.floor((keyCoins + killCoins) * armorPct);
+  return {
+    keyCoins,
+    killCoins,
+    comboCoins,
+    armorCoins,
+    armorPct: Math.round(armorPct * 100),
+    total: keyCoins + killCoins + comboCoins + armorCoins,
+  };
+}
+
 // ステージ終了時の報酬内訳
 // comboCoins は そうびボーナス・きょうの2ばい の対象にしない（べつの行で見せる）
 export function calcStageReward({ stage, stars, keyCoins, comboCoins = 0, armor, previous = {}, cpm = 0 }) {
   const cleared = stars > 0;
   const clearCoins = cleared ? Math.floor(stage.coinReward * STAR_MULTIPLIER[stars]) : 0;
-  const armorPct = ARMOR_BONUS[baseItemId(armor)] ?? 0;
+  const armorPct = armorPctOf(armor);
   const armorCoins = Math.floor((keyCoins + clearCoins) * armorPct);
   const perfectBonus = cleared && stars === 3 && (previous.stars ?? 0) < 3 ? stage.coinReward * 2 : 0;
   const prevBest = previous.bestCpm ?? 0;

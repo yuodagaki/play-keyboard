@@ -1,6 +1,6 @@
 import { RomajiGuide } from '../components/RomajiGuide.js';
 import { html } from 'https://esm.sh/htm/react';
-import { baseItemId } from '../utils/equipment.js';
+import { baseItemId, weaponAtk } from '../utils/equipment.js';
 import { useState, useEffect, useRef } from 'https://esm.sh/react';
 import { LittleKnight, useKnightReaction } from '../components/LittleKnight.js';
 import { ForestBoar } from '../components/ForestSprites.js';
@@ -12,9 +12,9 @@ import { KeyboardGuide } from '../components/KeyboardGuide.js';
 import { createRomajiQuestion, romajiGuide } from '../utils/romaji.js';
 import { getWords } from '../data/loader.js';
 import { ENDLESS } from '../data/endlessConstants.js';
-import { playSound, startBgm, stopBgm } from '../utils/sound.js';
+import { playSound, playCombo, startBgm, stopBgm } from '../utils/sound.js';
+import { calcEndlessReward, dailyKeysLeft, isComboMilestone, comboBonus, comboLevel, comboLabel } from '../utils/reward.js';
 
-const WEAPON_ATK  = { wooden:1, iron:2, flame:3, thunder:4, ice:5, dragon:6, legendary:7, lightsaber:8, magnum:9 };
 const ARMOR_XP_MULT = { hat:1.0, helmet:1.1, cape:1.2, armor:1.3, robe:1.5, shield:1.6, divine:1.7, vest:1.8, radiant:1.9 };
 const encounters = [
   { sprite: ForestBoar, mobs: ['boar'], boss: 'chief', names: { boar: 'うりぼう', chief: '大イノシシ' } },
@@ -97,6 +97,33 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
   const gameDoneRef = useRef(false);
   const fallingRef  = useRef(false);
 
+  // コイン（ステージと同じく 小数のまま積み上げ、切り捨てて わたす）
+  const keyCoinRef   = useRef(0);
+  const killCoinRef  = useRef(0);
+  const comboRef     = useRef(0);
+  const comboCoinRef = useRef(0);
+  const dailyLeftRef = useRef(dailyKeysLeft(slot));
+  const dailyUsedRef = useRef(0);
+  const rewardedRef  = useRef(false);
+  const [earnedCoins, setEarnedCoins] = useState(0);
+  const [combo, setCombo] = useState(0);
+  const [comboBurst, setComboBurst] = useState(null);
+  const [coinFloats, setCoinFloats] = useState([]);
+
+  const currentReward = () => calcEndlessReward({
+    keyCoins: Math.floor(keyCoinRef.current + 1e-9),
+    killCoins: killCoinRef.current,
+    comboCoins: comboCoinRef.current,
+    armor: slot.armor,
+  });
+  const earnedNow = () => Math.floor(keyCoinRef.current + 1e-9) + killCoinRef.current + comboCoinRef.current;
+  // とちゅうでやめても、それまでの コインは もらえる（1回だけ）
+  const handleQuit = () => {
+    if (rewardedRef.current) return;
+    rewardedRef.current = true;
+    onBack({ reward: currentReward(), dailyKeys: dailyUsedRef.current });
+  };
+
   // Keep refs current
   useEffect(() => { enemyAtkRef.current = enemyAtkVal; }, [enemyAtkVal]);
   useEffect(() => { heroDefRef.current  = heroDef;     }, [heroDef]);
@@ -122,7 +149,9 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
       clearTimer();
       setDone(true);
       setTimeout(() => {
-        onGameOver({ loop, sessionMobs, sessionBosses, heroLevel });
+        if (rewardedRef.current) return;
+        rewardedRef.current = true;
+        onGameOver({ loop, sessionMobs, sessionBosses, heroLevel, reward: currentReward(), dailyKeys: dailyUsedRef.current });
       }, 400);
     }
   }, [heroHP]);
@@ -156,7 +185,7 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
     if (!question || !words || fallingEnemy || done) return;
 
     const handler = (e) => {
-      if (e.key === 'Escape') { onBack(); return; }
+      if (e.key === 'Escape') { handleQuit(); return; }
       const key = e.key.toLowerCase();
       if (key.length !== 1 || !/[a-z;,./\-]/.test(key)) return;
       if (typed.length >= guide.length) return;
@@ -166,13 +195,26 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
 
       if (nextGuide !== null) {
         playSound('correct');
+        const isDailyBonus = dailyUsedRef.current < dailyLeftRef.current;
+        if (isDailyBonus) dailyUsedRef.current += 1;
+        keyCoinRef.current += ENDLESS.COIN_PER_KEY * (isDailyBonus ? 2 : 1);
+        const newCombo = comboRef.current + 1;
+        comboRef.current = newCombo;
+        setCombo(newCombo);
+        if (isComboMilestone(newCombo)) {
+          const bonus = comboBonus({ coinPerKey: ENDLESS.COIN_PER_KEY }, newCombo);
+          comboCoinRef.current += bonus;
+          setComboBurst({ id: newCombo, combo: newCombo, label: comboLabel(newCombo), value: bonus });
+          playCombo(comboLevel(newCombo));
+        }
+        setEarnedCoins(earnedNow());
         const newCharCount = charCount + 1;
         setCharCount(newCharCount);
         startTimer();
 
         // 10-char attack
         if (newCharCount % ENDLESS.ATTACK_EVERY_N === 0) {
-          const atk = (WEAPON_ATK[baseItemId(slot.weapon)] ?? 1) + heroAtkBonus;
+          const atk = weaponAtk(slot.weapon) + heroAtkBonus;
           const newEnemyHP = Math.max(0, enemyHP - atk);
 
           reactKnight('attack');
@@ -204,11 +246,13 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
         }
       } else {
         playSound('miss');
+        comboRef.current = 0;
+        setCombo(0);
         // Typo → enemy attacks (keep typed as-is, retry from wrong character)
         setFlashError(true);
         setTimeout(() => setFlashError(false), 350);
 
-        const dmg = Math.max(1, enemyAtkVal - heroDef);
+        const dmg = Math.max(1, Math.ceil(enemyAtkVal * ENDLESS.MISS_DMG_RATE) - heroDef);
         const id = Date.now();
         setHeroDmgFloats(f => [...f, { id, value: dmg }]);
         setTimeout(() => setHeroDmgFloats(f => f.filter(x => x.id !== id)), 700);
@@ -239,6 +283,13 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
     clearTimer();
     fallingRef.current = true;
     setFallingEnemy(true);
+
+    const killCoins = isBoss ? ENDLESS.COIN_BOSS_PER_LOOP * loop : ENDLESS.COIN_MOB;
+    killCoinRef.current += killCoins;
+    setEarnedCoins(earnedNow());
+    const floatId = Date.now();
+    setCoinFloats(f => [...f, { id: floatId, value: killCoins }]);
+    setTimeout(() => setCoinFloats(f => f.filter(x => x.id !== floatId)), 900);
 
     // XP & level up
     const rawNewXP = heroXP + xpGain;
@@ -345,7 +396,7 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
   const striking = flashEnemy && progress === 0;
   const litSegments = striking ? ENDLESS.ATTACK_EVERY_N : progress;
   const nextChar     = guide[typed.length]?.toUpperCase() ?? '';
-  const heroAtk      = (WEAPON_ATK[baseItemId(slot.weapon)] ?? 1) + heroAtkBonus;
+  const heroAtk      = weaponAtk(slot.weapon) + heroAtkBonus;
   const encounter = encounters[(loop - 1) % encounters.length];
   const actor = isBoss ? encounter.boss : encounter.mobs[mobCount % encounter.mobs.length];
   const enemyDisplayName = encounter.names[actor];
@@ -358,7 +409,7 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
 
       <!-- ステータスバー -->
       <div class="battle-status">
-        <button class="pixel-button" onClick=${onBack}><img src="art/ui/back.png" alt="" /> もどる <span class="kbd">Esc</span></button>
+        <button class="pixel-button" onClick=${handleQuit}><img src="art/ui/back.png" alt="" /> もどる <span class="kbd">Esc</span></button>
         <div class="endless-status-lv">
           Lv.${heroLevel}
           <div class="endless-status-xp-track">
@@ -373,6 +424,7 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
           つぎのボス　${mobCount < ENDLESS.MOB_COUNT - 1 ? '？？？' : encounter.names[encounter.boss]}
         </div>`}
         <span style=${{ marginLeft:'auto', fontWeight:'900', color:'#FFD700' }}>ATK ${heroAtk} / DEF ${heroDef}</span>
+        <span class="battle-status__earned"><img class="pixel-icon" src="art/shop/coin.png" alt="コイン" /> +${earnedCoins}</span>
       </div>
 
       <!-- バトルゾーン -->
@@ -381,6 +433,21 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
         <!-- ゆうしゃ -->
         <div class="battle-hero">
           <div class="battle-hero__label">リトルナイト</div>
+          ${combo >= 2 && html`
+            <div class=${'combo-counter combo-counter--lv' + comboLevel(combo)}>
+              <span class="combo-counter__count">${combo}</span> コンボ
+            </div>
+          `}
+          ${comboBurst && html`
+            <div key=${comboBurst.id} class=${'combo-burst combo-burst--lv' + comboLevel(comboBurst.combo)}
+              onAnimationEnd=${() => setComboBurst(current => current === comboBurst ? null : current)}>
+              <div class="combo-burst__label">${comboBurst.label}</div>
+              <div class="combo-burst__coins">${comboBurst.combo}コンボ <img class="pixel-icon" src="art/shop/coin.png" alt="コイン" />+${comboBurst.value}</div>
+            </div>
+          `}
+          ${coinFloats.map(f => html`
+            <div key=${f.id} class="coin-float"><img class="pixel-icon" src="art/shop/coin.png" alt="" />+${f.value}</div>
+          `)}
 
           <!-- ゆうしゃHP -->
           <div class="endless-hero-hp">

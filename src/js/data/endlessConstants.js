@@ -15,6 +15,7 @@ export const ENDLESS = {
 
   ATTACK_EVERY_N:    10,
   ENEMY_TIMER_MS:    2500,
+  MISS_DMG_RATE:     0.2,   // ミスしたときの ダメージ = てきの こうげき × この値（手が止まったときは そのまま）
   MOB_COUNT:         10,
 
   MOB_HP_BASE:       15,
@@ -28,4 +29,9 @@ export const ENDLESS = {
   BOSS_ATK_SCALE:    1.3,
 
   BOSS_SVG_SCALE:    1.7,
+
+  // コイン（→ .claude/rules/reward-system.md）
+  COIN_PER_KEY:      1.2,   // 正しく打った1文字ごと（ステージの coinPerKey にあたる。コンボボーナスもこの値で計算）
+  COIN_MOB:          3,     // 雑魚を たおしたとき
+  COIN_BOSS_PER_LOOP: 20,   // ボスを たおしたとき × ループ数
 };

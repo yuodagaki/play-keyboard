@@ -29,3 +29,13 @@ export function tintStyle(id) {
 export function itemArt(item) {
   return 'art/' + (item.atk ? 'forest/' : 'shop/') + (item.base ?? item.id) + '.png';
 }
+
+// 武器のこうげき力（いろちがいは もとより +1。items.json の atk）
+export function weaponAtk(id) {
+  return findItem(id)?.atk ?? 1;
+}
+
+// 防具のコインボーナス（いろちがいは もとより +5%。items.json の coinBonus）
+export function armorCoinBonus(id) {
+  return findItem(id)?.coinBonus ?? 0;
+}

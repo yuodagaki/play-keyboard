@@ -147,7 +147,7 @@ function App() {
   const handleOpenEndless = () => setScreen('endless');
 
   const handleEndlessGameOver = (result) => {
-    const { loop, sessionMobs, sessionBosses, heroLevel } = result;
+    const { loop, sessionMobs, sessionBosses, heroLevel, reward, dailyKeys = 0 } = result;
     const prev = slot.endlessRecord;
     const newRecord = {
       maxLoop:     Math.max(prev?.maxLoop    ?? 0, loop),
@@ -156,12 +156,21 @@ function App() {
       totalBosses: (prev?.totalBosses ?? 0) + sessionBosses,
     };
     const isBest = newRecord.maxLoop > (prev?.maxLoop ?? 0) || newRecord.maxLevel > (prev?.maxLevel ?? 0);
-    const newSlot = { ...slot, endlessRecord: newRecord };
+    const today = todayKey();
+    const newSlot = {
+      ...slot,
+      endlessRecord: newRecord,
+      coins: slot.coins + (reward?.total ?? 0),
+      daily: { date: today, keys: dailyKeysUsed(slot, today) + dailyKeys },
+    };
     setSlot(newSlot);
     saveSlot(newSlot);
     setEndlessResult({ ...result, isBest });
     setScreen('endlessgameover');
   };
+
+  // エンドレスを とちゅうでやめたとき: それまでの コインを渡す
+  const handleEndlessQuit = ({ reward, dailyKeys }) => handleBattleQuit({ reward, dailyKeys });
 
   const handleEndlessRetry    = () => setScreen('endless');
   const handleEndlessWorldMap = () => setScreen('worldmap');
@@ -292,7 +301,7 @@ function App() {
         <${EndlessScreen}
           slot=${slot}
           onGameOver=${handleEndlessGameOver}
-          onBack=${handleEndlessWorldMap}
+          onBack=${handleEndlessQuit}
         />
       `;
     }

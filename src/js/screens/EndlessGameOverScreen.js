@@ -5,7 +5,13 @@ import { html } from 'https://esm.sh/htm/react';
 import { useEffect } from 'https://esm.sh/react';
 
 export function EndlessGameOverScreen({ result, slot, onRetry, onWorldMap }) {
-  const { loop, sessionMobs, sessionBosses, heroLevel, isBest } = result;
+  const { loop, sessionMobs, sessionBosses, heroLevel, isBest, reward } = result;
+  const coinLines = reward ? [
+    ['もじコイン', reward.keyCoins],
+    ['たおしたコイン', reward.killCoins],
+    ['コンボボーナス', reward.comboCoins],
+    ['そうびボーナス（' + reward.armorPct + '%）', reward.armorCoins],
+  ].filter(([, value]) => value > 0) : [];
 
   useEffect(() => {
     const handler = (e) => {
@@ -33,6 +39,10 @@ export function EndlessGameOverScreen({ result, slot, onRetry, onWorldMap }) {
             <dd><${PixelText}>${value}<//></dd>
           </div>`)}
         </dl>
+        ${reward?.total > 0 && html`<div class="result-breakdown">
+          <div><img class="result-coin" src="art/shop/coin.png" alt="" /> <${PixelText}>${'コイン +' + reward.total}<//></div>
+          ${coinLines.map(([label, value]) => html`<div key=${label}><${PixelText}>${label + ' +' + value}<//></div>`)}
+        </div>`}
         ${isBest && html`<p><img class="result-coin" src="art/ui/trophy.png" alt="" /> <${PixelText}>ベスト記録こうしん！<//></p>`}
         <div class="result-actions">
           <${ResultButton} label="ワールドマップへ" icon="back" shortcut="Esc" onClick=${onWorldMap} />
