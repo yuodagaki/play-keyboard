@@ -614,8 +614,8 @@
     "wordLength": 5,
     "enemyType": "golem",
     "enemyCount": 8,
-    "enemyMaxHP": 16,
-    "coinReward": 50,
+    "enemyMaxHP": 10,
+    "coinReward": 100,
     "practiceWords": [
       "ちずをひらく",
       "みちをさがす"
@@ -630,8 +630,8 @@
     "wordLength": 5,
     "enemyType": "golem",
     "enemyCount": 8,
-    "enemyMaxHP": 16,
-    "coinReward": 50,
+    "enemyMaxHP": 10,
+    "coinReward": 100,
     "coinPerKey": 0.95
   },
   {
@@ -641,9 +641,9 @@
     "wordDifficulty": "normal",
     "wordLength": 5,
     "enemyType": "golem",
-    "enemyCount": 10,
-    "enemyMaxHP": 18,
-    "coinReward": 60,
+    "enemyCount": 8,
+    "enemyMaxHP": 12,
+    "coinReward": 110,
     "coinPerKey": 0.95
   },
   {
@@ -653,9 +653,9 @@
     "wordDifficulty": "hard",
     "wordLength": 5,
     "enemyType": "golem",
-    "enemyCount": 10,
-    "enemyMaxHP": 20,
-    "coinReward": 70,
+    "enemyCount": 8,
+    "enemyMaxHP": 12,
+    "coinReward": 120,
     "coinPerKey": 0.95
   },
   {
@@ -664,14 +664,14 @@
     "phase": "G",
     "wordDifficulty": "easy",
     "enemyType": "slime",
-    "enemyCount": 10,
-    "enemyMaxHP": 20,
-    "coinReward": 70,
+    "enemyCount": 8,
+    "enemyMaxHP": 16,
+    "coinReward": 120,
     "practiceWords": [
       "ちずをみよう",
       "みちをきく"
     ],
-    "coinPerKey": 1.0
+    "coinPerKey": 1
   },
   {
     "id": 48,
@@ -679,14 +679,14 @@
     "phase": "G",
     "wordDifficulty": "easy",
     "enemyType": "mushroom",
-    "enemyCount": 10,
-    "enemyMaxHP": 20,
-    "coinReward": 70,
+    "enemyCount": 8,
+    "enemyMaxHP": 16,
+    "coinReward": 120,
     "practiceWords": [
       "そらをみよう",
       "くもをさがす"
     ],
-    "coinPerKey": 1.0
+    "coinPerKey": 1
   },
   {
     "id": 49,
@@ -694,14 +694,14 @@
     "phase": "G",
     "wordDifficulty": "normal",
     "enemyType": "bat",
-    "enemyCount": 10,
-    "enemyMaxHP": 20,
-    "coinReward": 75,
+    "enemyCount": 8,
+    "enemyMaxHP": 16,
+    "coinReward": 125,
     "practiceWords": [
       "これをください",
       "おつりをもらう"
     ],
-    "coinPerKey": 1.0
+    "coinPerKey": 1
   },
   {
     "id": 50,
@@ -709,14 +709,14 @@
     "phase": "G",
     "wordDifficulty": "normal",
     "enemyType": "bat",
-    "enemyCount": 10,
-    "enemyMaxHP": 20,
-    "coinReward": 75,
+    "enemyCount": 8,
+    "enemyMaxHP": 16,
+    "coinReward": 125,
     "practiceWords": [
       "ほんやにいこう",
       "みんなでえらぶ"
     ],
-    "coinPerKey": 1.0
+    "coinPerKey": 1
   },
   {
     "id": 51,
@@ -724,14 +724,14 @@
     "phase": "G",
     "wordDifficulty": "hard",
     "enemyType": "goblin",
-    "enemyCount": 10,
-    "enemyMaxHP": 20,
-    "coinReward": 80,
+    "enemyCount": 8,
+    "enemyMaxHP": 16,
+    "coinReward": 130,
     "practiceWords": [
       "いっしょにいこう",
       "みんなでしゅっぱつ"
     ],
-    "coinPerKey": 1.0
+    "coinPerKey": 1
   },
   {
     "id": 52,
@@ -739,14 +739,14 @@
     "phase": "G",
     "wordDifficulty": "easy",
     "enemyType": "skeleton",
-    "enemyCount": 10,
+    "enemyCount": 9,
     "enemyMaxHP": 20,
-    "coinReward": 75,
+    "coinReward": 125,
     "practiceWords": [
       "みちをたどる",
       "やまにのぼる"
     ],
-    "coinPerKey": 1.0
+    "coinPerKey": 1
   },
   {
     "id": 53,
@@ -754,14 +754,14 @@
     "phase": "G",
     "wordDifficulty": "easy",
     "enemyType": "mushroom",
-    "enemyCount": 10,
+    "enemyCount": 9,
     "enemyMaxHP": 20,
-    "coinReward": 75,
+    "coinReward": 125,
     "practiceWords": [
       "いしをひろう",
       "みずをくもう"
     ],
-    "coinPerKey": 1.0
+    "coinPerKey": 1
   },
   {
     "id": 54,
@@ -769,14 +769,14 @@
     "phase": "G",
     "wordDifficulty": "normal",
     "enemyType": "skeleton",
-    "enemyCount": 10,
+    "enemyCount": 9,
     "enemyMaxHP": 20,
-    "coinReward": 80,
+    "coinReward": 130,
     "practiceWords": [
       "あしあとをさがす",
       "どうくつにはいる"
     ],
-    "coinPerKey": 1.0
+    "coinPerKey": 1
   },
   {
     "id": 55,
@@ -784,14 +784,14 @@
     "phase": "G",
     "wordDifficulty": "normal",
     "enemyType": "golem",
-    "enemyCount": 10,
+    "enemyCount": 9,
     "enemyMaxHP": 20,
-    "coinReward": 80,
+    "coinReward": 130,
     "practiceWords": [
       "みんなでやすもう",
       "みずをわけよう"
     ],
-    "coinPerKey": 1.0
+    "coinPerKey": 1
   },
   {
     "id": 56,
@@ -799,13 +799,13 @@
     "phase": "G",
     "wordDifficulty": "hard",
     "enemyType": "golem",
-    "enemyCount": 10,
+    "enemyCount": 9,
     "enemyMaxHP": 20,
-    "coinReward": 90,
+    "coinReward": 140,
     "practiceWords": [
       "ちずをひろげよう",
       "いっしょにすすもう"
     ],
-    "coinPerKey": 1.0
+    "coinPerKey": 1
   }
 ]

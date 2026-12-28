@@ -520,7 +520,7 @@
   position: absolute;
   top: 6px;
   right: 20px;
-  font-size: 12px;
+  font-size: 14px;
   padding: 3px 12px;
   border-radius: 6px;
   border: 1.5px solid #B0BEC5;
@@ -694,7 +694,7 @@
   border-radius: 20px;
   background: var(--color-success);
   color: white;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 900;
 }
 
@@ -883,7 +883,7 @@
 .endless-hero-hp__header {
   display: flex;
   justify-content: space-between;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-muted);
   font-weight: 700;
   margin-bottom: 3px;
@@ -914,7 +914,7 @@
 }
 
 .endless-timer-label {
-  font-size: 13px;
+  font-size: 14px;
   color: #FF7043;
   font-weight: 700;
   margin-bottom: 2px;
@@ -940,7 +940,7 @@
 .boss-portrait > span { grid-area: 1 / 1; scale: .23; }
 .boss-portrait { grid-template: 40px / 66px; }
 .boss-portrait.silhouette > span { filter: brightness(0) invert(.73); }
-.endless-charge { position: absolute; bottom: 10px; right: 15px; text-align: center; font-size: 13px; font-weight: 900; color: #544339; }
+.endless-charge { position: absolute; bottom: 10px; right: 15px; text-align: center; font-size: 14px; font-weight: 900; color: #544339; }
 .charge-sword { position: relative; display: flex; width: fit-content; margin: 5px 10px 4px 24px; border: 2px solid #483b46; }
 .charge-sword::before { content: ''; position: absolute; left: -7px; top: -5px; width: 5px; height: 17px; background: #c38b43; box-shadow: -7px 0 0 -1px #80563b; }
 .charge-sword::after { content: ''; position: absolute; left: 100%; top: -2px; border: 6px solid transparent; border-left-color: #726978; }
@@ -954,7 +954,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 900;
   color: #FFD700;
 }
@@ -1257,7 +1257,7 @@
 .pixel-button:active:enabled { transform: translateY(2px); }
 .pixel-button:focus-visible { outline: 3px solid #ffdf67; outline-offset: 2px; }
 .pixel-button:disabled { filter: grayscale(.9); cursor: default; }
-.battle-status .pixel-button { min-height: 30px; border-width: 6px; border-image-width: 6px; font-size: 13px; }
+.battle-status .pixel-button { min-height: 30px; border-width: 6px; border-image-width: 6px; font-size: 14px; }
 .battle-status .pixel-button img { width: 16px; height: 16px; }
 .world-marker { width: 26px; height: 26px; object-fit: contain; vertical-align: middle; }
 
@@ -1389,7 +1389,7 @@
 .vignette-lion.journey-ending .knight { animation: journey-march 3s steps(15) both; }
 .vignette-lion.journey-ending .journey-prop,.animal-cat::after { background: #ffdb75; width: 4px; height: 4px; box-shadow: -12px 6px #fff4bd,14px -8px gold,20px 4px #fff4bd; animation: journey-glide 1s steps(4) infinite; }
 .animal-cat::after { content: ''; right: 16%; top: 12%; }
-.vignette-peacock .journey-prop { width: auto; height: auto; left: 137px; bottom: 46px; color: #fff6ca; background: #496b78; font-weight: 900; font-size: 12px; }
+.vignette-peacock .journey-prop { width: auto; height: auto; left: 137px; bottom: 46px; color: #fff6ca; background: #496b78; font-weight: 900; font-size: 14px; }
 .vignette-peacock.journey-ending .journey-prop { left: 34px; bottom: 31px; background: #ffe6ad url('../art/journey/ticket.png') left center / 22px auto no-repeat; padding: 2px 4px 2px 23px; color: #48364a; animation: journey-ticket 2s steps(10) both; }
 .vignette-whale.journey-map .animal-swallow { left: 143px; bottom: 52px; z-index: 1; }
 .vignette-whale.journey-map .journey-boss { animation: whale-rise 3s steps(7) both; }
@@ -1491,7 +1491,7 @@
   border: 2px solid #795a42;
   color: #513e34;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
 }
 .shop-wish[aria-pressed="true"] { background: #ffda75; }
@@ -1682,3 +1682,10 @@
 /* エンドレス: ゆうしゃの HP バーの 下に コンボを出す */
 .endless-screen .combo-counter { top: 60px; }
 .endless-screen .combo-burst { top: 76px; }
+
+/* ワールドマップ ヘッダー: いまのそうび・コイン */
+.map-equip { display: flex; align-items: center; gap: 12px; }
+.map-equip__label { font-size: 14px; font-weight: 700; color: white; opacity: 0.8; }
+.map-equip__names { font-size: 15px; font-weight: 900; color: white; }
+.map-header-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.map-coins { font-size: 20px; font-weight: 900; color: var(--color-primary); }

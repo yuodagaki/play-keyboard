@@ -201,19 +201,19 @@ export function WorldMapScreen({ slot, onSelectStage, onOpenShop, onOpenEndless,
     <div class="screen worldmap-screen">
       <!-- ヘッダー -->
       <div class="header">
-        <div style=${{ display:'flex', alignItems:'center', gap:'12px' }}>
+        <div class="map-equip">
           <${LittleKnight} weapon=${slot.weapon} armor=${slot.armor} />
           <div>
-            <div style=${{ fontSize:'13px', color:'rgba(255,255,255,0.65)', fontWeight:'700' }}>いまのそうび</div>
-            <div style=${{ fontSize:'15px', color:'white', fontWeight:'900' }}>
+            <div class="map-equip__label">いまのそうび</div>
+            <div class="map-equip__names">
               ⚔️ ${itemName(slot.weapon)}
               🛡️ ${itemName(slot.armor)}
             </div>
           </div>
         </div>
 
-        <div style=${{ display:'flex', alignItems:'center', gap:'12px', marginLeft:'auto' }}>
-          <div style=${{ fontSize:'20px', fontWeight:'900', color:'#FFD700' }}>
+        <div class="map-header-actions">
+          <div class="map-coins">
             <img class="pixel-icon" src="art/shop/coin.png" alt="コイン" /> ${slot.coins}
           </div>
           ${dailyKeysLeft(slot) > 0 && html`<div class="map-daily">きょうの コイン2ばい あと ${dailyKeysLeft(slot)}もじ</div>`}

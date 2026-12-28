@@ -43,6 +43,7 @@ const DEFAULTS = {
   browser: 'chrome',   // 'chrome' = この Mac の Chrome / 'bundled' = Playwright の Chromium
   out: '',
   endlessHours: 3,     // 周回のあとに エンドレスを 何時間あそぶか（ゲーム内の時間）
+  maxStageMinutes: 10, // 1周めで これより長いステージは 注意を出す（子供が あきない長さ）
   unlock: 0,
   giveEndless: false,
   give: '',            // 動作確認用: 持っている装備（カンマ区切り。'originals' = もとの装備ぜんぶ）。いちばん強いものを つける  // 動作確認用: エンドレスを持っている セーブで はじめる（--unlock と いっしょに）           // 動作確認用: このステージまで解放した セーブで はじめる（0 = ふつうに 新しいファイル）
@@ -428,9 +429,14 @@ async function main() {
           bought: [],
         };
         // ボットが数えたミスと ゲームが数えたミスが ちがったら、キーの取りこぼしなどの うたがい
+        const warnings = [];
         if (attempt.misses !== undefined && attempt.misses !== battle.miss) {
-          rec.warning = `ミスの数がちがう（ボット ${battle.miss} / ゲーム ${attempt.misses}）`;
+          warnings.push(`ミスの数がちがう（ボット ${battle.miss} / ゲーム ${attempt.misses}）`);
         }
+        if (target.lap === 1 && rec.minutes > opt.maxStageMinutes) {
+          warnings.push(`${rec.minutes}分かかった（目安 ${opt.maxStageMinutes}分以内）`);
+        }
+        if (warnings.length) rec.warning = warnings.join(' / ');
         records.push(rec);
         battle = null;
         shopDone = false;
