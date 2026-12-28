@@ -12,6 +12,10 @@ export async function getStages()  { return load('data/stages.json'); }
 export async function getWorlds()  { return load('data/worlds.json'); }
 export async function getWords()   { return load('data/words.json'); }
 export async function getItems()   { return load('data/items.json'); }
+export async function getKnightAnims() { return load('data/knight-anim.json'); }
+
+// 主人公のコマ送りアニメーション定義（読み込み済みならその場で返す。未読み込みなら null）
+export function knightAnimsSync() { return cache['data/knight-anim.json'] ?? null; }
 
 export async function getStage(id) {
   const stages = await getStages();
@@ -24,5 +28,5 @@ export async function getWorld(id) {
 }
 
 export async function preloadAll() {
-  await Promise.all([getStages(), getWorlds(), getWords(), getItems()]);
+  await Promise.all([getStages(), getWorlds(), getWords(), getItems(), getKnightAnims()]);
 }

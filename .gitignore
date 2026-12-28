@@ -1,1 +1,3 @@
 .DS_Store
+# ChatGPT の生成画像（大きいので Git に入れない）
+tools/knight-anim/raw/

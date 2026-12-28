@@ -396,7 +396,7 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
           </div>
 
           <div style=${{ position:'relative' }}>
-            <div class=${heroFlash ? 'endless-hero--hit' : ''}><${LittleKnight} key=${reaction.id} weapon=${slot.weapon} armor=${slot.armor} pose=${reaction.pose} /></div>
+            <div class=${heroFlash ? 'endless-hero--hit' : ''}><${LittleKnight} key=${reaction.id} weapon=${slot.weapon} armor=${slot.armor} pose=${reaction.pose} variant=${reaction.variant} /></div>
             ${heroDmgFloats.map(f => html`
               <div key=${f.id} style=${{ position:'absolute', top:'20px', left:0, right:0, display:'flex', justifyContent:'center', pointerEvents:'none' }}>
                 <div class="hero-dmg-float">-${f.value}</div>

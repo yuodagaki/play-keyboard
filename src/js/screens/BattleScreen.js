@@ -78,7 +78,7 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
   const [fallingEnemy, setFallingEnemy] = useState(false);
   const [flashError, setFlashError] = useState(false);
   const [missPulse, setMissPulse] = useState(false);
-  const [reaction, reactKnight] = useKnightReaction();
+  const [reaction, reactKnight, settleKnight] = useKnightReaction();
   const [dmgFloats, setDmgFloats] = useState([]);
   const [done, setDone] = useState(false);
   const [showHomeGuide, setShowHomeGuide] = useState(slot.maxUnlocked === 1);
@@ -180,6 +180,7 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
 
       if (nextGuide !== null) {
         playSound('correct');
+        settleKnight();
         const newCK = correctKeys + 1;
         const newTK = totalKeys + 1;
         setCorrectKeys(newCK);
@@ -341,7 +342,7 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
             <div key=${f.id} class="coin-float"><img class="pixel-icon" src="art/shop/coin.png" alt="" />+${f.value}</div>
           `)}
           <div class="battle-hero__label">リトルナイト</div>
-          <${LittleKnight} key=${reaction.id} weapon=${slot.weapon} armor=${slot.armor} pose=${reaction.pose} />
+          <${LittleKnight} key=${reaction.id} weapon=${slot.weapon} armor=${slot.armor} pose=${reaction.pose} variant=${reaction.variant} />
         </div>
 
         <div class="battle-zone__divider" />

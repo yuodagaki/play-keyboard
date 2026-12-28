@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>リトルナイト アニメーション確認ツール</title>
+<style>
+  body { font-family: 'Hiragino Sans', sans-serif; margin: 16px; background: #f4f1ea; color: #1A237E; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  h2 { font-size: 16px; margin: 16px 0 6px; }
+  .note { font-size: 13px; color: #455A64; }
+  .slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .slot { background: white; border: 2px dashed #B0BEC5; border-radius: 10px; padding: 8px; font-size: 13px; }
+  .slot.loaded { border-style: solid; border-color: #4CAF50; }
+  .slot.drag { background: #E3F2FD; }
+  .row { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+  .stage { background: #FFF9E6; border: 1px solid #ccc; image-rendering: pixelated; }
+  canvas.px { image-rendering: pixelated; }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 13px; margin: 8px 0; }
+  button { font: inherit; padding: 4px 10px; }
+  .strip { display: flex; gap: 6px; flex-wrap: wrap; }
+  .frame { background: white; border: 1px solid #ccc; padding: 4px; font-size: 11px; text-align: center; }
+  .frame input { width: 36px; }
+  .warn { color: #c62828; font-weight: bold; }
+  kbd { background: #eee; border: 1px solid #aaa; border-radius: 3px; padding: 0 4px; }
+</style>
+</head>
+<body>
+<h1>リトルナイト アニメーション確認ツール</h1>
+<p class="note">
+  ChatGPT で生成したシート（1536×1024・マゼンタ背景）を各枠にドロップしてください。仕様は <code>docs/knight-animation.md</code>。<br>
+  <kbd>Space</kbd> こうげき（0.5秒以内に続けると A→B→A… と交互）／ <kbd>M</kbd> ミス ／ <kbd>G</kbd> マグナムで撃つ
+</p>
+
+<div class="slots" id="slots"></div>
+
+<div class="controls">
+  防具（待機ポーズ）
+  <select id="armor"></select>
+  武器
+  <select id="weapon"></select>
+  <label><input type="checkbox" id="weaponFront" checked> 武器を体の手前に描く</label>
+  <label><input type="checkbox" id="showCyan"> 仮の剣（シアン）をそのまま表示</label>
+  <label><input type="checkbox" id="alignFeet" checked> 足元を基準線にそろえる</label>
+  <label><input type="checkbox" id="slow"> スロー（×4）</label>
+  <label><input type="checkbox" id="ghostIdle" checked> コマ一覧に待機ポーズを薄く重ねる</label>
+
+</div>
+<div class="controls">
+  <label><input type="checkbox" id="auto"> 自動で打つ</label>
+  間隔 <input type="range" id="interval" min="200" max="1500" step="50" value="450"> <span id="intervalLabel"></span>ms
+  ミス率 <input type="range" id="missRate" min="0" max="50" step="5" value="15"> <span id="missLabel"></span>%
+</div>
+
+<div class="row">
+  <div>
+    <div class="note">ゲームと同じ大きさ（×1.35）</div>
+    <canvas id="stageSmall" class="stage px"></canvas>
+  </div>
+  <div>
+    <div class="note">拡大（×4）</div>
+    <canvas id="stageBig" class="stage px"></canvas>
+  </div>
+</div>
+
+<h2>コマ一覧（前のコマを薄く重ねて表示）</h2>
+<div id="strips"></div>
+
+<h2>書き出し</h2>
+<div class="controls">
+  <button id="export">読み込んだシートを PNG＋JSON で書き出す</button>
+  <span class="note">PNG: 112×96 のコマを横に並べた透過画像 / JSON: コマごとの武器の位置・角度・ずらし量</span>
+</div>
+
+<script>
+// ───────── 仕様（docs/knight-animation.md と同じ値） ─────────
+const SCALE = 4;                 // 生成画像の 1ドット = 4×4px
+const CELL = { w: 112, h: 96 };  // 1コマの論理サイズ
+const BASELINE = 92;             // 足元の線（論理px）
+const IDLE_OFFSET = { x: 2, y: 15 };  // 80×80 の待機絵を 112×96 のコマに置く位置
+const IDLE_GRIP = { x: 67, y: 56, angle: 26 }; // 待機時の武器（コマ座標・度）
+const GAME_SCALE = 1.35;
+const MAGNUM_W = 36;             // マグナムの絵の幅（論理px）
+const WEAPON_H = 50;             // 剣の絵の高さ（論理px）。ゲームの .knight-blade（120px枠の56% ÷ 1.35）に相当
+const SHEET = { w: 1536, h: 1024 };
+const LAYOUTS = {
+  6: { xs: [48, 544, 1040], ys: [80, 560] },
+  4: { xs: [224, 864], ys: [80, 560] },
+};
+const ANIMS = {
+  attackA: { label: 'こうげきA（振り下ろし）', frames: 6, ms: [50, 70, 40, 80, 60, 60] },
+  attackB: { label: 'こうげきB（切り返し）', frames: 6, ms: [50, 70, 40, 80, 60, 60] },
+  damage:  { label: 'ミス（被弾）', frames: 4, ms: [80, 80, 80, 80] },
+  shoot:   { label: 'マグナム（撃つ）', frames: 4, ms: [60, 90, 90, 80] },
+};
+const COMBO_WINDOW = 500;
+const ARMORS = ['hat','helmet','cape','armor','robe','shield','divine','vest','radiant'];
+const WEAPONS = ['wooden','iron','flame','thunder','ice','dragon','legendary','lightsaber','magnum'];
+
+// ───────── 素材の読み込み ─────────
+const loadImg = src => new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ng; i.src = src; });
+const armorImgs = {}, weaponImgs = {};
+const sheets = {};  // anim -> { frames: [{canvas, grip, tip, angle, len, dx, dy, cyan}], fileName }
+
+const $ = id => document.getElementById(id);
+ARMORS.forEach(a => $('armor').add(new Option(a, a)));
+WEAPONS.forEach(w => $('weapon').add(new Option(w, w)));
+
+// ───────── シートの処理 ─────────
+function isMagenta(r, g, b) { return r > 150 && b > 150 && g < 110 && Math.abs(r - b) < 90; }
+function isCyan(r, g, b) { return r < 110 && g > 160 && b > 160; }
+function isGreen(r, g, b) { return g > 140 && g - Math.max(r, b) > 60; }  // 仮の剣の柄（縁のにじみも拾う）
+
+function processSheet(img, anim) {
+  const n = ANIMS[anim].frames;
+  const layout = LAYOUTS[n];
+  const k = img.width / SHEET.w;            // 1536 以外のサイズで来たときの補正
+  const s = (+$('artPx-' + anim).value || SCALE) * k;  // 論理1px あたりの画像px（シートごとに設定）
+  const full = document.createElement('canvas');
+  full.width = img.width; full.height = img.height;
+  const fctx = full.getContext('2d', { willReadFrequently: true });
+  fctx.drawImage(img, 0, 0);
+  const frames = [];
+  const warnings = [];
+  if (Math.abs(img.width / img.height - 1.5) > 0.02) warnings.push(`画像サイズが ${img.width}×${img.height}（3:2 ではない）`);
+  const cells = layout.ys.flatMap(y => layout.xs.map(x => ({ x, y })));
+  const nearestCell = (px, py) => {  // テンプレート座標で、枠の矩形までの距離が最小のコマ
+    let best = 0, bestD = Infinity;
+    cells.forEach((c, i) => {
+      const dx = Math.max(c.x - px, 0, px - (c.x + CELL.w * SCALE));
+      const dy = Math.max(c.y - py, 0, py - (c.y + CELL.h * SCALE));
+      const dd = dx * dx + dy * dy;
+      if (dd < bestD) { bestD = dd; best = i; }
+    });
+    return best;
+  };
+  let idx = 0;
+  for (const y0 of layout.ys) for (const x0 of layout.xs) {
+    // 枠（テンプレートの 448×384）の外側に、上下左右 48px（テンプレート上の値）の余白をとって切り出す
+    const padRaw = 48;
+    const sx = Math.round((x0 - padRaw) * k), sy = Math.round((y0 - padRaw) * k);
+    const sw = Math.round((CELL.w * SCALE + padRaw * 2) * k), sh = Math.round((CELL.h * SCALE + padRaw * 2) * k);
+    const pad = padRaw * k / s;  // 論理pxでの余白
+    // 横位置: 枠の左から 176px（立ちポーズの体の中心）が、コマの x=44 に来るようにそろえる（倍率を変えても中心がずれない）
+    const ax = 44 - 176 * k / s;
+    const data = fctx.getImageData(sx, sy, sw, sh);
+    const d = data.data;
+    let cyanPts = [], greenPts = [], bodyPts = [];
+    const cls = new Uint8Array(sw * sh);  // 0: 背景 1: 体 2: シアン候補 3: 緑候補
+    for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+      const r = d[i], g = d[i + 1], b = d[i + 2];
+      const x = p % sw, y = (p / sw) | 0;
+      if (isMagenta(r, g, b)) { d[i + 3] = 0; continue; }
+      // 余白部分は、いちばん近い枠がこのコマのときだけ拾う（隣のコマからはみ出た剣先などを除く）
+      if (nearestCell((sx + x) / k, (sy + y) / k) !== idx) { d[i + 3] = 0; continue; }
+      if (isCyan(r, g, b)) { cls[p] = 2; continue; }
+      if (isGreen(r, g, b)) { cls[p] = 3; continue; }
+      // 枠線・基準線（濃い紫）が写り込んだ場合も消す
+      if (r > 60 && b > 60 && g < 40 && Math.abs(r - b) < 40 && r < 170) { d[i + 3] = 0; continue; }
+      cls[p] = 1;
+    }
+    // つながった塊ごとに分ける。刃 = いちばん大きいシアンの塊（汗の粒など小さな水色は体の一部として残す）
+    const components = kind => {
+      const seen = new Uint8Array(sw * sh), out = [];
+      for (let p0 = 0; p0 < cls.length; p0++) {
+        if (cls[p0] !== kind || seen[p0]) continue;
+        const pts = [], stack = [p0]; seen[p0] = 1;
+        while (stack.length) {
+          const p = stack.pop(); pts.push(p);
+          const x = p % sw, y = (p / sw) | 0;
+          for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+            if (nx < 0 || ny < 0 || nx >= sw || ny >= sh) continue;
+            const q = ny * sw + nx;
+            if (!seen[q] && cls[q] === kind) { seen[q] = 1; stack.push(q); }
+          }
+        }
+        out.push(pts);
+      }
+      return out.sort((a, b) => b.length - a.length);
+    };
+    const xy = p => [p % sw, (p / sw) | 0];
+    const cyanComps = components(2);
+    const blade = cyanComps[0] ?? [];
+    cyanPts = blade.map(xy);
+    // 柄 = 刃の近くにある緑の塊（拳で2つに分かれていてもよい）
+    let bladeBox = null;
+    if (cyanPts.length) {
+      bladeBox = cyanPts.reduce((b, [x, y]) => ({ x0: Math.min(b.x0, x), y0: Math.min(b.y0, y), x1: Math.max(b.x1, x), y1: Math.max(b.y1, y) }),
+        { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity });
+    }
+    const near = 90 * k;  // 刃の外接矩形から この距離以内の緑を柄とみなす
+    const handleComps = components(3).filter(c => c.length > 10 && bladeBox && c.some(p => {
+      const [x, y] = xy(p);
+      return x > bladeBox.x0 - near && x < bladeBox.x1 + near && y > bladeBox.y0 - near && y < bladeBox.y1 + near;
+    }));
+    handleComps.forEach(c => c.forEach(p => greenPts.push(xy(p))));
+    const remove = new Uint8Array(sw * sh);
+    blade.forEach(p => { remove[p] = 1; });
+    handleComps.forEach(c => c.forEach(p => { remove[p] = 1; }));
+    for (let p = 0; p < cls.length; p++) {
+      if (cls[p] === 0) continue;
+      if (remove[p]) { d[p * 4 + 3] = 0; continue; }
+      bodyPts.push(xy(p));
+    }
+    // 論理サイズへ縮小（ぼかしてからアルファを2値化）
+    const tmp = document.createElement('canvas'); tmp.width = sw; tmp.height = sh;
+    tmp.getContext('2d').putImageData(data, 0, 0);
+    const lw = Math.round(sw / s), lh = Math.round(sh / s);
+    const small = document.createElement('canvas'); small.width = lw; small.height = lh;
+    const sctx = small.getContext('2d', { willReadFrequently: true });
+    sctx.imageSmoothingEnabled = true; sctx.imageSmoothingQuality = 'high';
+    sctx.drawImage(tmp, 0, 0, lw, lh);
+    const sd = sctx.getImageData(0, 0, lw, lh);
+    for (let i = 0; i < sd.data.length; i += 4) {
+      const a = sd.data[i + 3];
+      if (a >= 128) {
+        // 半透明の縁は不透明に戻す（色は縮小時に黒っぽく沈むので補正）
+        const f = 255 / a;
+        const r = Math.min(255, sd.data[i] * f), g = Math.min(255, sd.data[i + 1] * f), b = Math.min(255, sd.data[i + 2] * f);
+        sd.data[i] = r; sd.data[i + 1] = g; sd.data[i + 2] = b; sd.data[i + 3] = 255;
+        // 背景のマゼンタ・仮の剣の緑/シアンが混ざった縁の色を消す
+        const greenish = g > r + 40 && g > b + 40;
+        const magentaish = r > 140 && b > 120 && g < 0.6 * Math.min(r, b);
+        if (greenish || magentaish) sd.data[i + 3] = 0;
+      } else sd.data[i + 3] = 0;
+    }
+    // 体から離れた小さな点（3ドット以下の塊）を消す
+    {
+      const seen = new Uint8Array(lw * lh);
+      for (let p0 = 0; p0 < lw * lh; p0++) {
+        if (seen[p0] || sd.data[p0 * 4 + 3] === 0) continue;
+        const pts = [], stack = [p0]; seen[p0] = 1;
+        while (stack.length) {
+          const p = stack.pop(); pts.push(p);
+          const x = p % lw, y = (p / lw) | 0;
+          for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) {
+            const nx = x + ox, ny = y + oy;
+            if (nx < 0 || ny < 0 || nx >= lw || ny >= lh) continue;
+            const q = ny * lw + nx;
+            if (!seen[q] && sd.data[q * 4 + 3]) { seen[q] = 1; stack.push(q); }
+          }
+        }
+        if (pts.length <= 3) pts.forEach(p => { sd.data[p * 4 + 3] = 0; });
+      }
+    }
+    let minY = Infinity, maxY = -1;
+    for (let p = 0; p < lw * lh; p++) {
+      if (!sd.data[p * 4 + 3]) continue;
+      const y = (p / lw) | 0; minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+    }
+    sctx.putImageData(sd, 0, 0);
+    // 112×96 のコマへ（余白ぶんを差し引く）
+    const cell = document.createElement('canvas'); cell.width = CELL.w; cell.height = CELL.h;
+    let dy = 0;
+    const footY = maxY - pad + 1;  // コマ座標での足元
+    if ($('alignFeet').checked && maxY >= 0) dy = BASELINE - footY;
+    cell.getContext('2d').drawImage(small, -pad + ax, -pad + dy);
+    // ずれの警告は生成画像（テンプレート）の座標で判定: 靴底は枠の上から 368px が正しい
+    const footRaw = (maxY + 1) * s / k - padRaw;
+    const devRaw = Math.round(footRaw - BASELINE * SCALE);
+    if (maxY >= 0 && Math.abs(devRaw) > 12) warnings.push(`コマ${idx + 1}: 足元が基準線から ${devRaw > 0 ? '下へ' : '上へ'} ${Math.abs(devRaw)}px（生成画像上）ずれていたので補正`);
+    if (minY - pad + dy < 0) warnings.push(`コマ${idx + 1}: 頭や腕がコマの上にはみ出しています`);
+    // 仮の剣の軸（主成分分析）
+    let grip = null, tip = null, angle = null, len = 0;
+    if (cyanPts.length > 30) {
+      let mx = 0, my = 0; cyanPts.forEach(([x, y]) => { mx += x; my += y; }); mx /= cyanPts.length; my /= cyanPts.length;
+      let cxx = 0, cyy = 0, cxy = 0;
+      cyanPts.forEach(([x, y]) => { const a = x - mx, b = y - my; cxx += a * a; cyy += b * b; cxy += a * b; });
+      const th = 0.5 * Math.atan2(2 * cxy, cxx - cyy);
+      const ux = Math.cos(th), uy = Math.sin(th);
+      let lo = Infinity, hi = -Infinity;
+      cyanPts.forEach(([x, y]) => { const t = (x - mx) * ux + (y - my) * uy; lo = Math.min(lo, t); hi = Math.max(hi, t); });
+      const e1 = [mx + ux * lo, my + uy * lo], e2 = [mx + ux * hi, my + uy * hi];
+      // 柄の位置: 緑の柄があればその重心、なければ体の重心に近いほうの端
+      let g, t;
+      if (greenPts.length > 10) {
+        let gx = 0, gy = 0; greenPts.forEach(([x, y]) => { gx += x; gy += y; }); gx /= greenPts.length; gy /= greenPts.length;
+        const far = ([x, y]) => (x - gx) ** 2 + (y - gy) ** 2;
+        g = [gx, gy]; t = far(e1) > far(e2) ? e1 : e2;
+      } else {
+        warnings.push(`コマ${idx + 1}: 緑の柄が見つからないため、柄の向きを推定しました`);
+        let bx = 0, by = 0; bodyPts.forEach(([x, y]) => { bx += x; by += y; }); bx /= bodyPts.length || 1; by /= bodyPts.length || 1;
+        const dist = ([x, y]) => (x - bx) ** 2 + (y - by) ** 2;
+        [g, t] = dist(e1) < dist(e2) ? [e1, e2] : [e2, e1];
+      }
+      const toCell = ([x, y]) => ({ x: x / s - pad + ax, y: y / s - pad + dy });
+      grip = toCell(g); tip = toCell(t);
+      // 向きは刃（銃身）の軸そのもの: 柄側の端 → 先端。銃は握りが銃身の下にあるので「握り→先端」だと傾いてしまう
+      const back = toCell(t === e1 ? e2 : e1);
+      angle = Math.atan2(tip.x - back.x, -(tip.y - back.y)) * 180 / Math.PI;  // 真上=0°、時計回り
+      len = Math.hypot(tip.x - grip.x, tip.y - grip.y);
+    } else if (anim !== 'damage') {
+      warnings.push(`コマ${idx + 1}: シアンの仮の剣が見つかりません`);
+    }
+    frames.push({ canvas: cell, grip, tip, angle, len, dx: 0, dy: 0 });
+    idx++;
+  }
+  // 武器の大きさはコマごとに変えない（生成画像の剣の長さのばらつきを吸収）: 中央値にそろえる
+  const lens = frames.filter(f => f.grip).map(f => f.len).sort((a, b) => a - b);
+  if (lens.length) {
+    const median = lens[Math.floor(lens.length / 2)];
+    frames.forEach((f, i) => {
+      if (!f.grip) return;
+      f.len = median;
+    });
+  }
+  return { frames, warnings };
+}
+
+// ───────── 読み込み枠 ─────────
+const slotMsgs = {};
+function processOne(anim) {
+  const sh = sheets[anim];
+  const { frames, warnings } = processSheet(sh.img, anim);
+  sh.frames = frames;
+  slotMsgs[anim](sh, warnings);
+}
+Object.entries(ANIMS).forEach(([anim, spec]) => {
+  const el = document.createElement('div');
+  el.className = 'slot';
+  el.innerHTML = `<b>${spec.label}</b><br>${spec.frames}コマ / ${spec.ms.reduce((a, b) => a + b)}ms<br>
+    <input type="file" accept="image/png,image/*"><br>
+    生成画像の1ドット <input type="number" id="artPx-${anim}" value="4.8" min="2" max="8" step="0.1" style="width:56px">px
+    <div class="note">待機ポーズより大きく見えたら数値を上げる</div>
+    <div class="msg note">ここにドロップ</div>`;
+  const input = el.querySelector('input[type=file]');
+  const msg = el.querySelector('.msg');
+  slotMsgs[anim] = (sh, warnings) => {
+    msg.innerHTML = `${sh.fileName}（${sh.img.width}×${sh.img.height}）` + warnings.map(w => `<div class="warn">${w}</div>`).join('');
+  };
+  const handle = async file => {
+    const url = URL.createObjectURL(file);
+    const img = await loadImg(url);
+    sheets[anim] = { fileName: file.name, img };
+    el.classList.add('loaded');
+    processOne(anim);
+    renderStrips();
+  };
+  el.querySelector('input[type=number]').onchange = () => { if (sheets[anim]) { processOne(anim); renderStrips(); } };
+  input.onchange = () => input.files[0] && handle(input.files[0]);
+  el.ondragover = e => { e.preventDefault(); el.classList.add('drag'); };
+  el.ondragleave = () => el.classList.remove('drag');
+  el.ondrop = e => { e.preventDefault(); el.classList.remove('drag'); e.dataTransfer.files[0] && handle(e.dataTransfer.files[0]); };
+  $('slots').appendChild(el);
+});
+$('alignFeet').onchange = () => { Object.keys(sheets).forEach(processOne); renderStrips(); };
+
+// ───────── 描画 ─────────
+function drawWeapon(ctx, weapon, grip, angle, len) {
+  const img = weaponImgs[weapon]; if (!img) return;
+  ctx.save();
+  ctx.translate(grip.x, grip.y);
+  ctx.rotate(angle * Math.PI / 180);
+  if (weapon === 'magnum') {
+    // 銃は右向き・横長の絵（銃身の向き = 90°）。握りの位置（絵の左から23%・上から78%）を手に合わせる
+    // 大きさはゲームの .knight-magnum（120px枠の41% ÷ 1.35）と同じ幅に固定
+    const w = MAGNUM_W, h = w * img.height / img.width;
+    ctx.rotate(-Math.PI / 2);
+    ctx.drawImage(img, -w * 0.23, -h * 0.78, w, h);
+  } else {
+    // 剣は縦向き・柄が下の絵。握る位置は下から 15%（ゲームの transform-origin: 50% 85% と同じ）
+    // 大きさは待機ポーズと同じに固定（コマごとに剣が伸び縮みしないように。仮の剣の長さは使わない）
+    const h = WEAPON_H, w = h * img.width / img.height;
+    ctx.drawImage(img, -w / 2, -h * 0.85, w, h);
+  }
+  ctx.restore();
+}
+
+function drawFrame(ctx, frame, { weapon, showCyan, front }) {
+  const { dx, dy } = frame;
+  const draw = () => {
+    if (frame.grip && !showCyan) drawWeapon(ctx, weapon, { x: frame.grip.x + dx, y: frame.grip.y + dy }, frame.angle, frame.len);
+  };
+  if (!front) draw();
+  ctx.drawImage(frame.canvas, dx, dy);
+  if (showCyan && frame.grip) {
+    ctx.strokeStyle = '#00FFFF'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(frame.grip.x + dx, frame.grip.y + dy); ctx.lineTo(frame.tip.x + dx, frame.tip.y + dy); ctx.stroke();
+  }
+  if (front) draw();
+}
+
+function drawIdle(ctx, t) {
+  const bob = Math.floor(t / 900) % 2 ? -2 : 0;  // helm-nod 相当
+  const img = armorImgs[$('armor').value];
+  const weapon = $('weapon').value;
+  if (img) ctx.drawImage(img, IDLE_OFFSET.x, IDLE_OFFSET.y + bob);
+  drawWeapon(ctx, weapon, { x: IDLE_GRIP.x, y: IDLE_GRIP.y + bob }, weapon === 'magnum' ? 90 : IDLE_GRIP.angle, weapon === 'magnum' ? 30 : 0);
+}
+
+const small = $('stageSmall'), big = $('stageBig');
+const W = CELL.w + 40, H = CELL.h;
+small.width = Math.round(W * GAME_SCALE); small.height = Math.round(H * GAME_SCALE);
+big.width = W * 4; big.height = H * 4;
+const buf = document.createElement('canvas'); buf.width = W; buf.height = H;
+const bctx = buf.getContext('2d');
+
+let playing = null;  // { anim, start }
+let lastAttack = { at: -Infinity, anim: 'attackB' };
+
+function trigger(kind) {
+  const now = performance.now();
+  let anim = kind;
+  if (kind === 'attack') {
+    const weapon = $('weapon').value;
+    if (weapon === 'magnum') anim = 'shoot';
+    else {
+      anim = now - lastAttack.at < COMBO_WINDOW && lastAttack.anim === 'attackA' ? 'attackB' : 'attackA';
+      lastAttack = { at: now, anim };
+    }
+  }
+  if (!sheets[anim]) return;
+  playing = { anim, start: now };
+}
+
+function currentFrame(now) {
+  if (!playing) return null;
+  const spec = ANIMS[playing.anim];
+  const slow = $('slow').checked ? 4 : 1;
+  let t = (now - playing.start) / slow;
+  for (let i = 0; i < spec.frames; i++) {
+    if (t < spec.ms[i]) return { anim: playing.anim, i };
+    t -= spec.ms[i];
+  }
+  playing = null;
+  return null;
+}
+
+function tick(now) {
+  bctx.clearRect(0, 0, W, H);
+  bctx.fillStyle = '#FFF9E6'; bctx.fillRect(0, 0, W, H);
+  bctx.fillStyle = 'rgba(26,35,126,0.25)'; bctx.fillRect(0, BASELINE, W, 1);
+  const cur = currentFrame(now);
+  const opts = { weapon: $('weapon').value, showCyan: $('showCyan').checked, front: $('weaponFront').checked };
+  if (cur) drawFrame(bctx, sheets[cur.anim].frames[cur.i], opts); else drawIdle(bctx, now);
+  for (const [cv, sc] of [[small, GAME_SCALE], [big, 4]]) {
+    const c = cv.getContext('2d'); c.imageSmoothingEnabled = false;
+    c.clearRect(0, 0, cv.width, cv.height); c.drawImage(buf, 0, 0, W * sc, H * sc);
+  }
+  requestAnimationFrame(tick);
+}
+
+function renderStrips() {
+  const root = $('strips'); root.innerHTML = '';
+  const opts = () => ({ weapon: $('weapon').value, showCyan: $('showCyan').checked, front: $('weaponFront').checked });
+  for (const [anim, sh] of Object.entries(sheets)) {
+    const box = document.createElement('div');
+    box.innerHTML = `<div class="note"><b>${ANIMS[anim].label}</b>（${sh.fileName}）</div>`;
+    const strip = document.createElement('div'); strip.className = 'strip';
+    sh.frames.forEach((f, i) => {
+      const el = document.createElement('div'); el.className = 'frame';
+      const cv = document.createElement('canvas'); cv.className = 'px';
+      cv.width = CELL.w * 3; cv.height = CELL.h * 3;
+      const redraw = () => {
+        const c = cv.getContext('2d'); c.imageSmoothingEnabled = false;
+        const t = document.createElement('canvas'); t.width = CELL.w; t.height = CELL.h;
+        const tc = t.getContext('2d');
+        tc.fillStyle = '#fff'; tc.fillRect(0, 0, CELL.w, CELL.h);
+        if ($('ghostIdle').checked && armorImgs[$('armor').value]) {
+          tc.globalAlpha = 0.18; tc.drawImage(armorImgs[$('armor').value], IDLE_OFFSET.x, IDLE_OFFSET.y); tc.globalAlpha = 1;
+        }
+        const prev = i > 0 ? sh.frames[i - 1] : null;
+        if (prev) { tc.globalAlpha = 0.25; drawFrame(tc, prev, opts()); tc.globalAlpha = 1; }
+        drawFrame(tc, f, opts());
+        tc.fillStyle = 'rgba(200,0,0,.5)'; tc.fillRect(0, BASELINE, CELL.w, 1);
+        c.drawImage(t, 0, 0, cv.width, cv.height);
+      };
+      redraw();
+      const info = f.angle == null ? '剣なし' : `角度 ${Math.round(f.angle)}° / 長さ ${Math.round(f.len)}`;
+      el.innerHTML = `<div>${i + 1}（${ANIMS[anim].ms[i]}ms）</div>`;
+      el.appendChild(cv);
+      const ctl = document.createElement('div');
+      ctl.innerHTML = `<div>${info}</div>ずらし x <input type="number" value="${f.dx}"> y <input type="number" value="${f.dy}">`;
+      const [ix, iy] = ctl.querySelectorAll('input');
+      ix.oninput = () => { f.dx = +ix.value || 0; redraw(); };
+      iy.oninput = () => { f.dy = +iy.value || 0; redraw(); };
+      el.appendChild(ctl);
+      strip.appendChild(el);
+    });
+    box.appendChild(strip);
+    root.appendChild(box);
+  }
+}
+['weapon', 'showCyan', 'weaponFront', 'ghostIdle', 'armor'].forEach(id => $(id).addEventListener('change', renderStrips));
+
+// ───────── 操作 ─────────
+window.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' && e.target.type === 'number') return;
+  if (e.code === 'Space') { e.preventDefault(); trigger('attack'); }
+  if (e.key === 'm' || e.key === 'M') trigger('damage');
+  if (e.key === 'g' || e.key === 'G') { if (sheets.shoot) playing = { anim: 'shoot', start: performance.now() }; }
+});
+let autoTimer = null;
+function scheduleAuto() {
+  clearTimeout(autoTimer);
+  if (!$('auto').checked) return;
+  autoTimer = setTimeout(() => {
+    Math.random() * 100 < +$('missRate').value ? trigger('damage') : trigger('attack');
+    scheduleAuto();
+  }, +$('interval').value * (0.7 + Math.random() * 0.6));
+}
+$('auto').onchange = scheduleAuto;
+const syncLabels = () => { $('intervalLabel').textContent = $('interval').value; $('missLabel').textContent = $('missRate').value; };
+$('interval').oninput = syncLabels; $('missRate').oninput = syncLabels; syncLabels();
+
+// ───────── 書き出し ─────────
+$('export').onclick = () => {
+  const armor = $('armor').value;
+  const meta = {};
+  for (const [anim, sh] of Object.entries(sheets)) {
+    const cv = document.createElement('canvas'); cv.width = CELL.w * sh.frames.length; cv.height = CELL.h;
+    const c = cv.getContext('2d');
+    sh.frames.forEach((f, i) => c.drawImage(f.canvas, i * CELL.w + f.dx, f.dy));
+    const a = document.createElement('a'); a.download = `${armor}_${anim}.png`; a.href = cv.toDataURL('image/png'); a.click();
+    meta[anim] = {
+      ms: ANIMS[anim].ms,
+      artPx: +$('artPx-' + anim).value,
+      frames: sh.frames.map(f => f.grip ? {
+        grip: { x: +(f.grip.x + f.dx).toFixed(1), y: +(f.grip.y + f.dy).toFixed(1) },
+        angle: +f.angle.toFixed(1), len: +f.len.toFixed(1),
+      } : null),
+    };
+  }
+  const a = document.createElement('a'); a.download = `${armor}_anim.json`;
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ armor, cell: CELL, baseline: BASELINE, weaponHeight: WEAPON_H, anims: meta }, null, 2)], { type: 'application/json' }));
+  a.click();
+};
+
+// ───────── 起動 ─────────
+(async () => {
+  await Promise.all([
+    ...ARMORS.map(async a => { armorImgs[a] = await loadImg(`../../src/art/knight/${a}.png`); }),
+    ...WEAPONS.map(async w => { weaponImgs[w] = await loadImg(`../../src/art/forest/${w}.png`); }),
+  ]);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

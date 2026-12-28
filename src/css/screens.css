@@ -947,7 +947,7 @@
 .charge-sword i { width: 9px; height: 8px; background: #b0a8ac; border-right: 1px solid #615867; }
 .charge-sword .lit { background: #ffd868; box-shadow: inset 0 2px #fff3bd; }
 .endless-charge.striking .charge-sword { filter: drop-shadow(0 0 4px #edaf3a); }
-.endless-screen .knight--attack .knight-blade { filter: drop-shadow(0 0 4px #ffe77d); }
+.endless-screen :is(.knight--attack, .knight--frames-attack) .knight-blade { filter: drop-shadow(0 0 4px #ffe77d); }
 
 /* ステータスバー（Lv/XP） */
 .endless-status-lv {
@@ -1092,6 +1092,8 @@
 .knight--attack .knight-blade { animation: blade-cut .36s steps(6) both; }
 .knight--happy { animation: knight-hop .55s steps(4); }
 .knight--sad { transform: rotate(-7deg); }
+/* コマ送りアニメーション（攻撃・ミス）。位置と大きさは LittleKnight.js が枠に対する % で計算する */
+.knight-frames { position: absolute; background-repeat: no-repeat; image-rendering: pixelated; }
 .boar { width: 110px; aspect-ratio: 2 / 1.35; animation: helm-nod 1.7s steps(2) infinite; }
 .boar--boss { width: 220px; }
 .boar-body { position: absolute; width: 100%; bottom: 0; left: 0; }
