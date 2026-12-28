@@ -68,13 +68,15 @@ function App() {
   };
 
   const handleBattleClear = (result) => {
-    const { stageId, stars, reward, dailyKeys = 0, cpm = 0 } = result;
+    const { stageId, stars, reward, dailyKeys = 0, cpm = 0, maxCombo = 0 } = result;
     const isFail = stars === 0;
 
     const previous = slot.progress?.[stageId] ?? {};
     const record = {
       ...previous,
       lastAttempt: { accuracy: result.accuracy, cpm, misses: result.misses },
+      // さいだいコンボは しっぱいしても きろくする
+      bestCombo: Math.max(previous.bestCombo ?? 0, maxCombo),
     };
     const today = todayKey();
     const newSlot = {
@@ -91,7 +93,7 @@ function App() {
     }
     setSlot(newSlot);
     saveSlot(newSlot);
-    setClearResult({ ...result, prevBestCpm: previous.bestCpm ?? 0, previous: previous.lastAttempt });
+    setClearResult({ ...result, prevBestCpm: previous.bestCpm ?? 0, prevBestCombo: previous.bestCombo ?? 0, previous: previous.lastAttempt });
     setScreen('stageclear');
   };
 
@@ -105,11 +107,16 @@ function App() {
   }, [mapNotice]);
 
   // バトルを とちゅうでやめたとき: それまでの もじコイン（＋そうびボーナス）を渡す
-  const handleBattleQuit = ({ reward, dailyKeys }) => {
-    if (reward.total > 0 || dailyKeys > 0) {
+  const handleBattleQuit = ({ stageId, reward, dailyKeys, maxCombo = 0 }) => {
+    const previous = slot.progress?.[stageId] ?? {};
+    const isNewBestCombo = maxCombo > (previous.bestCombo ?? 0);
+    if (reward.total > 0 || dailyKeys > 0 || isNewBestCombo) {
       const today = todayKey();
       const newSlot = {
         ...slot,
+        progress: isNewBestCombo
+          ? { ...slot.progress, [stageId]: { ...previous, bestCombo: maxCombo } }
+          : slot.progress,
         coins: slot.coins + reward.total,
         daily: { date: today, keys: dailyKeysUsed(slot, today) + dailyKeys },
       };

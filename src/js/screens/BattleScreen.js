@@ -13,8 +13,8 @@ import { TutorialOverlay } from '../components/TutorialOverlay.js';
 import { createRomajiQuestion, romajiGuide } from '../utils/romaji.js';
 import { stageQuestionPool } from '../data/stageQuestions.js';
 import { getStage, getWords } from '../data/loader.js';
-import { playSound, startBgm, stopBgm } from '../utils/sound.js';
-import { calcStageReward, dailyKeysLeft, keyCoinValue } from '../utils/reward.js';
+import { playSound, playCombo, startBgm, stopBgm } from '../utils/sound.js';
+import { calcStageReward, dailyKeysLeft, keyCoinValue, isComboMilestone, nextComboMilestone, comboLevel, comboLabel, comboBonus } from '../utils/reward.js';
 
 const ENEMY_NAMES = {
   slime: 'スライム', mushroom: 'キノコ', goblin: 'ゴブリン',
@@ -94,15 +94,24 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
   const [coinFloats, setCoinFloats] = useState([]);
   const [dailyLeft, setDailyLeft] = useState(0);
   const quitRef = useRef(false);
+  // コンボ: 打鍵ハンドラが古い state を見ないよう ref で数え、表示用に state へ写す
+  const comboRef = useRef(0);
+  const maxComboRef = useRef(0);
+  const comboCoinRef = useRef(0);
+  const [combo, setCombo] = useState(0);
+  const [comboBurst, setComboBurst] = useState(null);
+  const [comboBreak, setComboBreak] = useState(null);
+
+  const earnedNow = () => wholeCoins(keyCoinRef.current) + comboCoinRef.current;
 
   // とちゅうでやめても、それまでの もじコインは もらえる
   const handleQuit = () => {
     if (quitRef.current) return;
     quitRef.current = true;
     const reward = stage
-      ? calcStageReward({ stage, stars: 0, keyCoins: wholeCoins(keyCoinRef.current), armor: slot.armor })
+      ? calcStageReward({ stage, stars: 0, keyCoins: wholeCoins(keyCoinRef.current), comboCoins: comboCoinRef.current, armor: slot.armor })
       : { total: 0 };
-    onBack({ reward, dailyKeys: dailyUsedRef.current });
+    onBack({ stageId, reward, dailyKeys: dailyUsedRef.current, maxCombo: maxComboRef.current });
   };
 
   const atk = WEAPON_ATK[slot.weapon] ?? 1;
@@ -148,6 +157,12 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
     dailyLeftRef.current = dailyKeysLeft(slot);
     setDailyLeft(dailyLeftRef.current);
     setEarnedCoins(0);
+    comboRef.current = 0;
+    maxComboRef.current = 0;
+    comboCoinRef.current = 0;
+    setCombo(0);
+    setComboBurst(null);
+    setComboBreak(null);
     setDone(false);
   }, [stage, words]);
 
@@ -194,6 +209,19 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
         }
         keyCoinRef.current += keyCoinValue(stage, isDailyBonus);
 
+        const newCombo = comboRef.current + 1;
+        comboRef.current = newCombo;
+        maxComboRef.current = Math.max(maxComboRef.current, newCombo);
+        setCombo(newCombo);
+        setComboBreak(null);
+        if (isComboMilestone(newCombo)) {
+          const bonus = comboBonus(stage, newCombo);
+          comboCoinRef.current += bonus;
+          setEarnedCoins(earnedNow());
+          setComboBurst({ id: newCombo, combo: newCombo, label: comboLabel(newCombo), value: bonus });
+          playCombo(comboLevel(newCombo));
+        }
+
         if (stage.phase !== 'A') {
           if (battleStartRef.current === null) battleStartRef.current = Date.now();
           setCpm(calcCpm(newCK, battleStartRef.current));
@@ -218,7 +246,7 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
           const coinsNow = wholeCoins(keyCoinRef.current);
           const wordCoins = coinsNow - wordCoinStartRef.current;
           wordCoinStartRef.current = coinsNow;
-          setEarnedCoins(coinsNow);
+          setEarnedCoins(earnedNow());
           if (wordCoins > 0) {
             setCoinFloats(f => [...f, { id: floatId, value: wordCoins }]);
             setTimeout(() => setCoinFloats(f => f.filter(x => x.id !== floatId)), 900);
@@ -246,10 +274,10 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
                   const stars = calcStars(finalAcc);
                   const finalCpm = calcCpm(newCK, battleStartRef.current) ?? 0;
                   const reward = calcStageReward({
-                    stage, stars, keyCoins: wholeCoins(keyCoinRef.current), armor: slot.armor,
-                    previous: slot.progress?.[stageId], cpm: finalCpm,
+                    stage, stars, keyCoins: wholeCoins(keyCoinRef.current), comboCoins: comboCoinRef.current,
+                    armor: slot.armor, previous: slot.progress?.[stageId], cpm: finalCpm,
                   });
-                  onClear({ stageId, stars, reward, dailyKeys: dailyUsedRef.current, accuracy: finalAcc, cpm: finalCpm, misses: newTK - newCK });
+                  onClear({ stageId, stars, reward, dailyKeys: dailyUsedRef.current, accuracy: finalAcc, cpm: finalCpm, misses: newTK - newCK, maxCombo: maxComboRef.current });
                 } else {
                   setEnemyIdx(nextIdx);
                   setQuestion(pickQuestion(stage, words, practiceQueue.current));
@@ -277,6 +305,10 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
         setFlashError(true);
         setMissPulse(true);
         reactKnight('sad');
+        // ミスでコンボは 0 にもどる。区切りまで届いていたら、その回のさいこうを見せてほめる
+        if (comboRef.current >= 10) setComboBreak({ id: newTK, best: maxComboRef.current });
+        comboRef.current = 0;
+        setCombo(0);
         setTimeout(() => {
           setFlashError(false);
           setMissPulse(false);
@@ -310,6 +342,8 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
   const islandScene = stage.id < 16 ? 'shore' : stage.id < 19 ? 'camellia' : 'ring';
   const mist = stage.world === 4;
   const mistScene = stage.id === 22 ? 'pond' : stage.id === 23 ? 'bank' : 'grove';
+  const level = comboLevel(combo);
+  const comboLeft = nextComboMilestone(combo) - combo;
   const enemyName = encounter ? encounter.name : mist ? mistNames[mistKind] : island ? islandNames[islandKind] : cave ? caveNames[caveKind] : forest ? (boss ? '大イノシシ' : 'うりぼう') : ENEMY_NAMES[stage.enemyType] ?? 'モンスター';
 
   return html`
@@ -342,7 +376,28 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
             <div key=${f.id} class="coin-float"><img class="pixel-icon" src="art/shop/coin.png" alt="" />+${f.value}</div>
           `)}
           <div class="battle-hero__label">リトルナイト</div>
+          ${combo >= 2 && html`
+            <div class=${'combo-counter combo-counter--lv' + level} aria-live="polite">
+              <span class="combo-counter__count">${combo}</span> コンボ
+              ${comboLeft <= 3 && html`<span class="combo-counter__next">あと${comboLeft}！</span>`}
+            </div>
+          `}
+          ${comboBreak && html`
+            <div key=${comboBreak.id} class="combo-break"
+              onAnimationEnd=${() => setComboBreak(current => current === comboBreak ? null : current)}>
+              さいこう ${comboBreak.best}コンボ！
+            </div>
+          `}
+          ${comboBurst && html`
+            <div key=${comboBurst.id} class=${'combo-burst combo-burst--lv' + comboLevel(comboBurst.combo)}
+              onAnimationEnd=${() => setComboBurst(current => current === comboBurst ? null : current)}>
+              <div class="combo-burst__label">${comboBurst.label}</div>
+              <div class="combo-burst__coins">${comboBurst.combo}コンボ <img class="pixel-icon" src="art/shop/coin.png" alt="コイン" />+${comboBurst.value}</div>
+            </div>
+          `}
+          <div class=${level >= 3 ? 'combo-aura combo-aura--lv' + level : undefined}>
           <${LittleKnight} key=${reaction.id} weapon=${slot.weapon} armor=${slot.armor} pose=${reaction.pose} variant=${reaction.variant} />
+          </div>
         </div>
 
         <div class="battle-zone__divider" />
@@ -369,7 +424,7 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
             ${encounter ? html`<${JourneyAnimal} actor=${encounter.actor} boss=${encounter.boss} flash=${flashEnemy} falling=${fallingEnemy} />` : mist ? html`<${MistSprite} kind=${mistKind} flash=${flashEnemy} falling=${fallingEnemy} />` : island ? html`<${IslandSprite} kind=${islandKind} flash=${flashEnemy} falling=${fallingEnemy} />` : cave ? html`<${CaveSprite} kind=${caveKind} flash=${flashEnemy} falling=${fallingEnemy} />` : forest ? html`<${ForestBoar} boss=${boss} entrance=${boss} flash=${flashEnemy} falling=${fallingEnemy} />` : html`<${EnemySVG} type=${stage.enemyType} flash=${flashEnemy} falling=${fallingEnemy} />`}
             ${dmgFloats.map(f => html`
               <div key=${f.id} style=${{ position:'absolute', top:'30px', left:0, right:0, display:'flex', justifyContent:'center', pointerEvents:'none' }}>
-                <div class="dmg-float">-${f.value}</div>
+                <div class=${'dmg-float' + (level >= 3 ? ' dmg-float--combo' : '')}>-${f.value}</div>
               </div>
             `)}
           </div>

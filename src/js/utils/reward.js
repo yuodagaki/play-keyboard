@@ -12,6 +12,47 @@ export const DAILY_BONUS_MULTIPLIER = 2;
 // じこベスト更新ボーナス: 前回ベストより この値以上 CPM が上がったときだけ
 export const RECORD_MIN_GAIN = 3;
 
+// コンボ: 正しく打つたびに +1、ミスで 0。区切りの数に届くたびにボーナスコイン
+// 10・20・30・50・75・100、そのあとは 50 ごと
+export const COMBO_MILESTONES = [
+  { at: 10,  label: 'いいね！' },
+  { at: 20,  label: 'すごい！' },
+  { at: 30,  label: 'ファイア！' },
+  { at: 50,  label: 'スーパー！' },
+  { at: 75,  label: 'ミラクル！' },
+  { at: 100, label: 'でんせつ！' },
+];
+export const COMBO_STEP_AFTER_LAST = 50;
+// ボーナス = コンボ数 × coinPerKey × この値（先のステージほど多くもらえる）
+export const COMBO_COIN_RATE = 0.5;
+
+const LAST_MILESTONE = COMBO_MILESTONES[COMBO_MILESTONES.length - 1];
+
+export function isComboMilestone(combo) {
+  if (combo > LAST_MILESTONE.at) return combo % COMBO_STEP_AFTER_LAST === 0;
+  return COMBO_MILESTONES.some(m => m.at === combo);
+}
+
+// 次の区切りの数（「あと 3！」の表示用）
+export function nextComboMilestone(combo) {
+  const next = COMBO_MILESTONES.find(m => m.at > combo);
+  if (next) return next.at;
+  return (Math.floor(combo / COMBO_STEP_AFTER_LAST) + 1) * COMBO_STEP_AFTER_LAST;
+}
+
+// いまの段階（0 = まだ区切りに届いていない、1〜6 = COMBO_MILESTONES の何番目まで届いたか）
+export function comboLevel(combo) {
+  return COMBO_MILESTONES.filter(m => combo >= m.at).length;
+}
+
+export function comboLabel(combo) {
+  return COMBO_MILESTONES[comboLevel(combo) - 1]?.label ?? '';
+}
+
+export function comboBonus(stage, combo) {
+  return Math.round(combo * stage.coinPerKey * COMBO_COIN_RATE);
+}
+
 export function todayKey(date = new Date()) {
   const pad = n => String(n).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
@@ -32,7 +73,8 @@ export function keyCoinValue(stage, isDailyBonus) {
 }
 
 // ステージ終了時の報酬内訳
-export function calcStageReward({ stage, stars, keyCoins, armor, previous = {}, cpm = 0 }) {
+// comboCoins は そうびボーナス・きょうの2ばい の対象にしない（べつの行で見せる）
+export function calcStageReward({ stage, stars, keyCoins, comboCoins = 0, armor, previous = {}, cpm = 0 }) {
   const cleared = stars > 0;
   const clearCoins = cleared ? Math.floor(stage.coinReward * STAR_MULTIPLIER[stars]) : 0;
   const armorPct = ARMOR_BONUS[armor] ?? 0;
@@ -42,11 +84,12 @@ export function calcStageReward({ stage, stars, keyCoins, armor, previous = {}, 
   const recordBonus = cleared && prevBest > 0 && cpm >= prevBest + RECORD_MIN_GAIN ? stage.coinReward : 0;
   return {
     keyCoins,
+    comboCoins,
     clearCoins,
     armorCoins,
     armorPct: Math.round(armorPct * 100),
     perfectBonus,
     recordBonus,
-    total: keyCoins + clearCoins + armorCoins + perfectBonus + recordBonus,
+    total: keyCoins + comboCoins + clearCoins + armorCoins + perfectBonus + recordBonus,
   };
 }

@@ -1568,3 +1568,100 @@
   .boar .boar-body, .boar-eyelid, .boar-scrape, .shop-swing.swinging::after { animation: none !important; }
   .shop-swing.swinging::after { display: none; }
 }
+
+/* ── コンボ ── */
+.combo-counter {
+  position: absolute;
+  top: 10px;
+  right: 16px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 2px 12px;
+  border-radius: var(--radius-md);
+  background: white;
+  color: var(--color-text);
+  font-size: 16px;
+  font-weight: 900;
+  box-shadow: var(--shadow-card);
+  z-index: 3;
+}
+.combo-counter__count { font-size: 28px; line-height: 1; }
+.combo-counter__next {
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  font-size: 14px;
+}
+.combo-counter--lv1 { box-shadow: 0 0 0 3px var(--color-secondary), var(--shadow-card); }
+.combo-counter--lv2 { box-shadow: 0 0 0 3px var(--color-success), var(--shadow-card); }
+.combo-counter--lv3,
+.combo-counter--lv4,
+.combo-counter--lv5,
+.combo-counter--lv6 { box-shadow: 0 0 0 3px var(--color-primary-dark), var(--shadow-card); }
+.combo-counter--lv3 .combo-counter__count,
+.combo-counter--lv4 .combo-counter__count,
+.combo-counter--lv5 .combo-counter__count,
+.combo-counter--lv6 .combo-counter__count { color: var(--color-error); }
+
+.combo-burst {
+  position: absolute;
+  top: 44px;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  z-index: 4;
+  animation: combo-pop 1.2s ease-out forwards;
+}
+.combo-burst__label {
+  font-size: 44px;
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--color-secondary-dark);
+  -webkit-text-stroke: 2px white;
+  text-shadow: 3px 3px 0 var(--color-text);
+}
+.combo-burst--lv2 .combo-burst__label { color: var(--color-success); }
+.combo-burst--lv3 .combo-burst__label,
+.combo-burst--lv4 .combo-burst__label { color: var(--color-error); }
+.combo-burst--lv5 .combo-burst__label,
+.combo-burst--lv6 .combo-burst__label { color: var(--color-primary); font-size: 52px; }
+.combo-burst__coins {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--color-text);
+  text-shadow: 2px 2px 0 white;
+}
+.combo-burst__coins .pixel-icon { width: 26px; height: 26px; }
+
+.combo-break {
+  position: absolute;
+  top: 56px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--color-text);
+  text-shadow: 2px 2px 0 white;
+  pointer-events: none;
+  z-index: 4;
+  animation: dmg-float 1.4s ease-out forwards;
+}
+
+/* コンボ30いじょうで リトルナイトに オーラ */
+.combo-aura--lv3,
+.combo-aura--lv4 { animation: combo-aura 1s ease-in-out infinite; }
+.combo-aura--lv5,
+.combo-aura--lv6 { animation: combo-aura-strong 0.8s ease-in-out infinite; }
+
+.dmg-float--combo { font-size: 44px; }
+
+.result-combo { display: flex; justify-content: center; gap: 12px; }
+.stage-popup__combo { font-weight: 900; }

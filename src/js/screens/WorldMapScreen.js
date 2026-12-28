@@ -11,7 +11,7 @@ import { TutorialOverlay } from '../components/TutorialOverlay.js';
 import { stageQuestionPool } from '../data/stageQuestions.js';
 import { getWorlds, getStages, getWords } from '../data/loader.js';
 import { startBgm, stopBgm, playSound } from '../utils/sound.js';
-import { STAR_MULTIPLIER, dailyKeysLeft } from '../utils/reward.js';
+import { STAR_MULTIPLIER, dailyKeysLeft, comboBonus } from '../utils/reward.js';
 
 function MapStars({ stars }) {
   return [1, 2, 3].map(n => html`
@@ -103,6 +103,7 @@ function StagePopup({ stage, world, words, slot, onChallenge, onClose }) {
   const status = stage.id > slot.maxUnlocked ? 'locked'
                : stage.id === slot.maxUnlocked ? 'current' : 'cleared';
   const stars = slot.progress?.[stage.id]?.stars ?? 0;
+  const bestCombo = slot.progress?.[stage.id]?.bestCombo ?? 0;
   const phaseLabel = {
     A:'アルファベット', B:'ひらがな（清音）', B2:'ひらがな（濁音）', B3:'ようおん',
     C:'たんご２文字', D:'たんご３文字', E:'たんご４文字', F:'たんご５文字', G:'みじかいぶん',
@@ -121,6 +122,8 @@ function StagePopup({ stage, world, words, slot, onChallenge, onClose }) {
           <div><img class="pixel-icon" src="art/shop/coin.png" alt="コイン" /> 10もじ うつと ${Math.round(stage.coinPerKey * 10)}まい</div>
           <div>クリアボーナス ${stage.coinReward}まい（ほし3つなら ${Math.floor(stage.coinReward * STAR_MULTIPLIER[3])}まい）</div>
           ${stars < 3 && html`<div>はじめて ほし3つで さらに +${stage.coinReward * 2}まい</div>`}
+          <div>10コンボで +${comboBonus(stage, 10)}まい（コンボが のびるほど ふえる）</div>
+          ${bestCombo > 0 && html`<div class="stage-popup__combo">さいこう ${bestCombo}コンボ</div>`}
         </div>
         ${status === 'cleared' && html`
           <div class="stage-popup__stars">

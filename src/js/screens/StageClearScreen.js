@@ -16,6 +16,7 @@ import { STAR_MULTIPLIER } from '../utils/reward.js';
 function rewardLines(reward, stars) {
   return [
     ['もじコイン', reward.keyCoins],
+    ['コンボボーナス', reward.comboCoins ?? 0],
     ['クリアボーナス' + (stars > 1 ? '（ほし×' + STAR_MULTIPLIER[stars] + '）' : ''), reward.clearCoins],
     ['そうびボーナス（' + reward.armorPct + '%）', reward.armorCoins],
     ['はじめての ほし3つ！', reward.perfectBonus],
@@ -28,6 +29,16 @@ function RewardBreakdown({ reward, stars }) {
     ${rewardLines(reward, stars).map(([label, value]) => html`
       <div key=${label}><${PixelText}>${label + ' +' + value}<//></div>
     `)}
+  </div>`;
+}
+
+// さいだいコンボ と しんきろく（前のきろくが あるときだけ「しんきろく！」）
+function ComboRecord({ maxCombo, prevBestCombo }) {
+  if (!(maxCombo > 0)) return null;
+  const isNewRecord = prevBestCombo > 0 && maxCombo > prevBestCombo;
+  return html`<div class="result-combo">
+    <${PixelText}>${'さいだいコンボ ' + maxCombo}<//>
+    ${isNewRecord && html`<${PixelText} color="#885225">しんきろく！<//>`}
   </div>`;
 }
 
@@ -126,6 +137,7 @@ export function StageClearScreen({ result, slot, onOpenShop, onNext, onWorldMap,
       <h1><${PixelText} scale=${2}>もう少し！<//></h1>
       <div><${PixelText}>${'せいかくさ ' + accuracy + '%'}<//></div>
       <div><${PixelText}>${growthMessage(result)}<//></div>
+      <${ComboRecord} maxCombo=${result.maxCombo} prevBestCombo=${result.prevBestCombo} />
       <div><${PixelText}>せいかく50%いじょうでクリアだよ！<//></div>
       ${reward.total > 0 && html`<div class="result-breakdown">
         <div><img class="result-coin" src="art/shop/coin.png" alt="" /> <${PixelText}>${'がんばったぶん +' + reward.total}<//></div>
@@ -147,6 +159,7 @@ export function StageClearScreen({ result, slot, onOpenShop, onNext, onWorldMap,
         <div><${PixelText}>${'せいかくさ ' + accuracy + '% で ほし ' + stars + 'こ！'}<//></div>
         <${StarRow} stars=${stars} />
         <div><${PixelText}>${growthMessage(result)}<//></div>
+        <${ComboRecord} maxCombo=${result.maxCombo} prevBestCombo=${result.prevBestCombo} />
         <div class="result-cards">
           <div class="result-card">
             <div><${PixelText}>コイン獲得<//></div>

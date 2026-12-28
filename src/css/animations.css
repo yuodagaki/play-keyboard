@@ -169,3 +169,22 @@
   70%  { transform: rotate(2deg)  translateY(1px) scale(0.98); }
   100% { transform: rotate(0deg)  translateY(0)   scale(1);    }
 }
+
+/* ── コンボ ── */
+@keyframes combo-pop {
+  0%   { opacity: 0; transform: scale(0.4); }
+  15%  { opacity: 1; transform: scale(1.2); }
+  30%  { transform: scale(1); }
+  75%  { opacity: 1; transform: translateY(-10px); }
+  100% { opacity: 0; transform: translateY(-40px); }
+}
+
+@keyframes combo-aura {
+  0%, 100% { filter: drop-shadow(0 0 4px var(--color-primary)); }
+  50%      { filter: drop-shadow(0 0 12px var(--color-primary)); }
+}
+
+@keyframes combo-aura-strong {
+  0%, 100% { filter: drop-shadow(0 0 8px var(--color-primary)) drop-shadow(0 0 4px var(--color-error)); }
+  50%      { filter: drop-shadow(0 0 18px var(--color-primary)) drop-shadow(0 0 10px var(--color-error)); }
+}

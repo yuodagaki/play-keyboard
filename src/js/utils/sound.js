@@ -157,18 +157,23 @@ export function playSound(name) {
   SE_MAP[name]?.();
 }
 
-export function playCombo(count) {
+// コンボの区切りに届いたとき: 段階が上がるほど高い音で 3音の上りアルペジオ
+export function playCombo(level) {
   if (_muted || document.hidden) return;
   const c = ctx();
-  const osc = c.createOscillator();
-  const gain = c.createGain();
-  osc.connect(gain); gain.connect(c.destination);
-  osc.type = 'triangle';
-  osc.frequency.value = 440 * Math.pow(1.12, Math.min(count - 1, 8));
-  gain.gain.setValueAtTime(0.18, c.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.09);
-  osc.start(c.currentTime);
-  osc.stop(c.currentTime + 0.09);
+  const base = 523 * Math.pow(2, Math.min(level - 1, 6) / 12);
+  [1, 1.26, 1.5].forEach((ratio, i) => {
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.connect(gain); gain.connect(c.destination);
+    osc.type = 'square';
+    osc.frequency.value = base * ratio;
+    const t = c.currentTime + i * 0.07;
+    gain.gain.setValueAtTime(0.08, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+    osc.start(t);
+    osc.stop(t + 0.15);
+  });
 }
 
 // ─── BGM ──────────────────────────────────────────────────

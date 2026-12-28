@@ -30,7 +30,12 @@ type SaveSlot = {
   armor: string,        // 装備中の防具ID
   ownedWeapons: string[],
   ownedArmors: string[],
-  progress: Record<number, number>,  // {[stageId]: stars (1-3)}
+  progress: Record<number, {
+    stars?: number,        // 1-3（クリアしたときだけ）
+    bestCpm?: number,
+    bestCombo?: number,    // さいだいコンボ（しっぱい・途中でやめたときも更新）
+    lastAttempt?: { accuracy: number, cpm: number, misses: number },
+  }>,
   maxUnlocked: number,
   daily: { date: string, keys: number } | null,  // きょうのれんしゅうボーナス（date は 'YYYY-MM-DD'、ローカル日付）
 }
@@ -73,7 +78,8 @@ export function defaultGameState(): Omit<SaveSlot, 'id'|'name'|'createdAt'|'last
 
 | タイミング | 処理 |
 |-----------|------|
-| ステージクリア時（失敗時も） | `saveSlot()` を呼ぶ（もじコインと daily.keys を加算） |
+| ステージクリア時（失敗時も） | `saveSlot()` を呼ぶ（もじコインと daily.keys を加算、bestCombo を更新） |
+| バトルを途中でやめたとき | コインか daily.keys か bestCombo に変化があれば `saveSlot()` を呼ぶ |
 | アイテム購入・装備変更時 | `saveSlot()` を呼ぶ |
 | アプリ終了・画面遷移時 | 自動保存しない（明示的なタイミングのみ） |
 
