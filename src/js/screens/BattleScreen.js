@@ -51,9 +51,6 @@ const wordEffects = {
   みずをくもう: 'water',
 };
 
-// ガイドを かくしたら、ページを ひらいている あいだは つぎの バトルでも かくしたまま
-let rememberedGuideVisible = true;
-
 function pickQuestion(stage, words, practiceQueue, weak = []) {
   if (practiceQueue.length) return createRomajiQuestion(practiceQueue.shift());
   const pool = stageQuestionPool(stage, words);
@@ -64,7 +61,7 @@ function pickQuestion(stage, words, practiceQueue, weak = []) {
   return createRomajiQuestion(word);
 }
 
-export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onTutorialNext }) {
+export function BattleScreen({ stageId, slot, onClear, onBack, onGuideToggle, tutorialStep, onTutorialNext }) {
   const [stage, setStage] = useState(null);
   const [words, setWords] = useState(null);
   const [enemies, setEnemies] = useState([]);
@@ -100,11 +97,12 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
   const keyStatsRef = useRef({});
   const weakRef = useRef(weakKeys(slot.keyStats));
   // ガイドなしボーナス: さいごまで ガイドを 見ずに 打てたか
-  const [guideVisible, setGuideVisible] = useState(rememberedGuideVisible);
+  // ガイドの かくす・みせるは ファイルごとに 保存（slot.guideHidden）。つぎの バトルでも そのまま
+  const [guideVisible, setGuideVisible] = useState(!slot.guideHidden);
   const guideVisibleRef = useRef(guideVisible);
   const guideUsedRef = useRef(false);
   const toggleGuide = (next) => {
-    rememberedGuideVisible = next;
+    onGuideToggle?.(!next);
     guideVisibleRef.current = next;
     setGuideVisible(next);
   };

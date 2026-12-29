@@ -223,6 +223,15 @@ function App() {
     saveSlot(newSlot);
   };
 
+  // キーボードガイドを かくした・みせた（ファイルごとに おぼえる）
+  const handleGuideToggle = (hidden) => {
+    setSlot(current => {
+      const newSlot = { ...current, guideHidden: hidden };
+      saveSlot(newSlot);
+      return newSlot;
+    });
+  };
+
   // おいわいセールの セリフを 見た（2回めからは 言わない）
   const handleSaleAnnounced = () => {
     const newSlot = { ...slot, saleAnnounced: true };
@@ -283,6 +292,7 @@ function App() {
           slot=${slot}
           onClear=${handleBattleClear}
           onBack=${handleBattleQuit}
+          onGuideToggle=${handleGuideToggle}
           tutorialStep=${tutorialStep}
           onTutorialNext=${handleTutorialNext}
         />
