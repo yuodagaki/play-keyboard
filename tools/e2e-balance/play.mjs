@@ -112,6 +112,7 @@ function snapshot(page) {
     const labels = root => [...(root?.querySelectorAll('canvas[aria-label]') ?? [])].map(c => c.getAttribute('aria-label'));
     const saves = JSON.parse(localStorage.getItem('kba-saves') ?? '[]');
     const slot = saves[0] ?? null;
+    if ($('.rest-notice')) return { screen: 'rest', slot };
     if ($('.save-slots')) return { screen: 'slots', slot };
     if ($('.title-screen')) return { screen: 'title', slot };
     if ($('.journey-finale')) return { screen: 'parade', slot };
@@ -295,6 +296,7 @@ async function main() {
 
     const target = plan[step] ?? plan.at(-1);
 
+    if (s.screen === 'rest') { await page.keyboard.press('Enter'); await advance(300); continue; }
     if (s.screen === 'title') { await page.keyboard.press('Enter'); await advance(300); continue; }
     if (s.screen === 'slots') { await page.keyboard.press('1'); await advance(300); continue; }
     if (s.screen === 'loading' || s.screen === 'parade') { await advance(200); continue; }

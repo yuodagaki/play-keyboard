@@ -18,6 +18,7 @@ import { ShopScreen }             from './screens/ShopScreen.js';
 import { EndlessScreen }          from './screens/EndlessScreen.js';
 import { EndlessGameOverScreen }  from './screens/EndlessGameOverScreen.js';
 import { RecordScreen }           from './screens/RecordScreen.js';
+import { RestNotice }             from './components/RestNotice.js';
 import { InputModeNotice }        from './components/InputModeNotice.js';
 
 function useViewportScale() {
@@ -346,6 +347,7 @@ function App() {
     }}>
       ${renderScreen()}
       <${InputModeNotice} />
+      <${RestNotice} screen=${screen} calm=${['worldmap', 'stageclear', 'endlessgameover'].includes(screen)} />
       <button
         class="pixel-button btn-mute"
         onClick=${handleToggleMute}

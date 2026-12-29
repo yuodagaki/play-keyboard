@@ -31,6 +31,7 @@ src/
 │   │   ├── price.js        # お店の値段（エンドレスの おいわいセール）
 │   │   ├── weakKeys.js     # にがてなキーの 記録・判定
 │   │   ├── keyMastery.js   # きろく画面の キーの うでまえ
+│   │   ├── rest.js         # きゅうけいの 声かけの 判定
 │   │   ├── speech.js       # 吹き出しの 読み上げ
 │   │   └── speed.js        # フェーズA の はやさメーター
 │   │   ├── guide.js        # キーボードガイドの 3段階
@@ -46,6 +47,7 @@ src/
 │   │   └── KeyboardGuide.js # キーボードガイド表示
 │   │   ├── InputModeNotice.js # 英字入力でない ときの 案内
 │   │   ├── LearnedKeys.js # 「できるように なった！」
+│   │   ├── RestNotice.js  # 「目を やすめよう」
 │   └── screens/
 │       ├── TitleScreen.js      # タイトル・セーブスロット選択
 │       ├── WorldMapScreen.js   # ワールドマップ

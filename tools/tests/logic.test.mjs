@@ -6,6 +6,7 @@ import { createRomajiQuestion, romajiGuide, romajiFinished } from '../../src/js/
 import { isWrongInputMode } from '../../src/js/utils/inputMode.js';
 import { nextInterval, enemyTimerMs } from '../../src/js/utils/endlessTimer.js';
 import { nextGuideLevel, slotGuideLevel } from '../../src/js/utils/guide.js';
+import { touch, needsRest } from '../../src/js/utils/rest.js';
 import { calcStars, nextStarHint, STAR_RULES } from '../../src/js/utils/reward.js';
 import { countKey, mergeKeyStats, weakKeys, learnedKeys, wordsWithKeys, keyLabel } from '../../src/js/utils/weakKeys.js';
 
@@ -176,4 +177,12 @@ test('learnedKeys: ミスなしで 打てて にがてから 外れた キー', 
   const before = { p: { hit: 8, miss: 2 }, a: { hit: 2, miss: 3 } };
   const round = { p: { hit: 6, miss: 0 }, a: { hit: 3, miss: 0 } };
   assert.deepEqual(learnedKeys(before, mergeKeyStats(before, round), round), ['p']);
+});
+
+test('きゅうけい: つづけて 15分で 知らせ、5分 休めば 数えなおす', () => {
+  let state = { since: 0, last: 0 };
+  for (let t = 60000; t <= 15 * 60000; t += 60000) state = touch(state, t);
+  assert.equal(needsRest(state, 15 * 60000), true);
+  state = touch(state, state.last + 5 * 60000);
+  assert.equal(needsRest(state, state.last), false);
 });
