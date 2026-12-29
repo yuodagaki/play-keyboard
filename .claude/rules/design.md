@@ -178,7 +178,9 @@
 
 - **インラインスタイル禁止**（ただしアニメーション適用・動的な幅・transform など JS で計算が必要な値は許可）
 - **ハードコードカラー禁止**（CSS 変数を使う）
+  - 例外: 指の色分けの 濃い影（`KeyboardGuide.js` の `keyShadow` の 4色）と 未使用キーの文字色 `#90A4AE` は `finger-guide.md` の配色表の 一部として 直書きしてよい
+  - ドット絵の 画面（結果画面の `PixelText` の色など）は 絵に あわせた 茶色系を 直書きしてよい
 - **新しいボタンクラス禁止**（`.btn-primary` / `.btn-secondary` / `.btn-ghost` を使い回す）
 - **`!important` 禁止**
 - **`window.xxx` グローバル変数禁止**（architecture.md 参照）
-- **画像ファイル（PNG/JPG 等）禁止**（svg-policy.md 参照）
+- **`src/art/` 以外の画像・写真（JPG/GIF・外部URL）禁止**。絵は `src/art/` の PNG ドット絵を使う（svg-policy.md 参照）

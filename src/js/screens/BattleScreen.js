@@ -26,9 +26,9 @@ const ENEMY_NAMES = {
 
 function hpColor(hp, max) {
   const r = hp / max;
-  if (r > 0.6) return '#4CAF50';
-  if (r > 0.3) return '#FFD700';
-  return '#FF5252';
+  if (r > 0.6) return 'var(--color-success)';
+  if (r > 0.3) return 'var(--color-primary)';
+  return 'var(--color-error)';
 }
 
 function calcCpm(correctKeys, startMs) {
@@ -344,8 +344,8 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
 
   if (!stage || !question || enemies.length === 0) {
     return html`
-      <div class="screen battle-screen" style=${{ alignItems:'center', justifyContent:'center' }}>
-        <div style=${{ fontSize:'24px', color:'var(--color-muted)' }}>よみこみちゅう...</div>
+      <div class="screen battle-screen screen--loading">
+        <div class="screen-loading__text">よみこみちゅう...</div>
       </div>
     `;
   }
@@ -385,7 +385,7 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
           </span>
         `}
         ${dailyLeft > 0 && html`<span class="battle-status__daily">きょうの コイン2ばい あと ${dailyLeft}もじ</span>`}
-        <span style=${{ marginLeft:'auto' }}><img class="pixel-icon" src="art/shop/coin.png" alt="コイン" /> ${slot.coins}</span>
+        <span class="battle-status__coins"><img class="pixel-icon" src="art/shop/coin.png" alt="コイン" /> ${slot.coins}</span>
         <span class="battle-status__earned">+${earnedCoins}</span>
       </div>
 
@@ -444,10 +444,10 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
             </div>
           </div>
 
-          <div style=${{ position: 'relative', marginTop: '28px' }}>
+          <div class="battle-enemy__sprite">
             ${encounter ? html`<${JourneyAnimal} actor=${encounter.actor} boss=${encounter.boss} flash=${flashEnemy} falling=${fallingEnemy} />` : mist ? html`<${MistSprite} kind=${mistKind} flash=${flashEnemy} falling=${fallingEnemy} />` : island ? html`<${IslandSprite} kind=${islandKind} flash=${flashEnemy} falling=${fallingEnemy} />` : cave ? html`<${CaveSprite} kind=${caveKind} flash=${flashEnemy} falling=${fallingEnemy} />` : forest ? html`<${ForestBoar} boss=${boss} entrance=${boss} flash=${flashEnemy} falling=${fallingEnemy} />` : html`<${EnemySVG} type=${stage.enemyType} flash=${flashEnemy} falling=${fallingEnemy} />`}
             ${dmgFloats.map(f => html`
-              <div key=${f.id} style=${{ position:'absolute', top:'30px', left:0, right:0, display:'flex', justifyContent:'center', pointerEvents:'none' }}>
+              <div key=${f.id} class="float-layer float-layer--enemy">
                 <div class=${'dmg-float' + (level >= 3 ? ' dmg-float--combo' : '')}>-${f.value}</div>
               </div>
             `)}
@@ -465,13 +465,9 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
         `}
 
         <!-- てき残数ドット -->
-        <div style=${{ position:'absolute', bottom:'8px', right:'16px', display:'flex', gap:'5px' }}>
+        <div class="battle-question__enemy-dots">
           ${enemies.map((_, i) => html`
-            <div key=${i} style=${{
-              width: 10, height: 10, borderRadius: '50%',
-              background: i < enemyIdx ? '#B0BEC5' : i === enemyIdx ? 'var(--color-secondary)' : '#E0E0E0',
-              transition: 'background 0.2s',
-            }} />
+            <div key=${i} class=${'enemy-dot' + (i < enemyIdx ? ' enemy-dot--done' : i === enemyIdx ? ' enemy-dot--current' : '')} />
           `)}
         </div>
 

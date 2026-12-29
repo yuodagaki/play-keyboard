@@ -16,6 +16,7 @@
   --finger-ring: #E8453C;
   --finger-pinky: #22A97A;
   --finger-inactive: #CFD8DC;
+  --color-inactive-dark: #B0BEC5;  /* グレーアウトしたものの 影・済んだもの */
 
   --font-main: 'Noto Sans JP', sans-serif;
   --font-mono: 'Courier New', monospace;

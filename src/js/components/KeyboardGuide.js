@@ -20,7 +20,7 @@ function keyColor(key, nextChar, availKeys) {
     const type = fingerId.replace('L_','').replace('R_','');
     return FINGER_COLOR[type] ?? FINGER_COLOR.MIDDLE;
   }
-  return '#CFD8DC';
+  return 'var(--finger-inactive)';
 }
 
 function keyTextColor(key, nextChar, availKeys) {
@@ -29,7 +29,7 @@ function keyTextColor(key, nextChar, availKeys) {
   if (isNext || isAvail) {
     const fingerId = KEY_FINGER[key];
     const type = fingerId?.replace('L_','').replace('R_','');
-    return type === 'INDEX' ? '#1A237E' : 'white';
+    return type === 'INDEX' ? 'var(--color-text)' : 'white';
   }
   return '#90A4AE';
 }
@@ -40,12 +40,12 @@ function keyShadow(key, nextChar, availKeys) {
   }
   if (availKeys.has(key)) {
     const fingerId = KEY_FINGER[key];
-    if (!fingerId) return '0 3px 0 #1E88E5';
+    if (!fingerId) return '0 3px 0 var(--color-secondary-dark)';
     const type = fingerId.replace('L_','').replace('R_','');
     const colors = { INDEX:'#E08E00', MIDDLE:'#2A5DB5', RING:'#B92E27', PINKY:'#17805B' };
-    return `0 3px 0 ${colors[type] ?? '#1E88E5'}`;
+    return `0 3px 0 ${colors[type] ?? 'var(--color-secondary-dark)'}`;
   }
-  return '0 2px 0 #B0BEC5';
+  return '0 2px 0 var(--color-inactive-dark)';
 }
 
 // weakKeys: にがてなキー（小文字）。キーの右上に赤い印をつける

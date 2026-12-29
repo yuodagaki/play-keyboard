@@ -33,9 +33,9 @@ function bossAtk(loop) { return Math.min(999,   Math.ceil(ENDLESS.BOSS_ATK_BASE 
 
 function hpColor(hp, max) {
   const r = hp / max;
-  if (r > 0.6) return '#4CAF50';
-  if (r > 0.3) return '#FFD700';
-  return '#FF5252';
+  if (r > 0.6) return 'var(--color-success)';
+  if (r > 0.3) return 'var(--color-primary)';
+  return 'var(--color-error)';
 }
 
 function pickQuestion(words, heroLevel) {
@@ -385,8 +385,8 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
 
   if (!question || !words) {
     return html`
-      <div class="screen endless-loading" style=${{ alignItems:'center', justifyContent:'center' }}>
-        <div style=${{ fontSize:'24px', color:'rgba(255,255,255,0.7)' }}>よみこみちゅう...</div>
+      <div class="screen endless-loading screen--loading">
+        <div class="screen-loading__text screen-loading__text--light">よみこみちゅう...</div>
       </div>
     `;
   }
@@ -418,14 +418,14 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
             <div class="endless-status-xp-fill" style=${{ width: `${xpRatio * 100}%` }} />
           </div>
         </div>
-        <span style=${{ color:'rgba(255,255,255,0.7)', fontWeight:'700' }}>ループ ${loop}</span>
+        <span class="endless-status__loop">ループ ${loop}</span>
         ${!isBoss && html`<div class="boss-preview">
           <div class=${'boss-portrait' + (mobCount < ENDLESS.MOB_COUNT - 1 ? ' silhouette' : '')} aria-hidden="true">
             <${encounter.sprite} kind=${encounter.boss} actor=${encounter.boss} boss=${true} />
           </div>
           つぎのボス　${mobCount < ENDLESS.MOB_COUNT - 1 ? '？？？' : encounter.names[encounter.boss]}
         </div>`}
-        <span style=${{ marginLeft:'auto', fontWeight:'900', color:'#FFD700' }}>ATK ${heroAtk} / DEF ${heroDef}</span>
+        <span class="endless-status__stats">ATK ${heroAtk} / DEF ${heroDef}</span>
         <span class="battle-status__earned"><img class="pixel-icon" src="art/shop/coin.png" alt="コイン" /> +${earnedCoins}</span>
       </div>
 
@@ -465,10 +465,10 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
             </div>
           </div>
 
-          <div style=${{ position:'relative' }}>
+          <div class="endless-hero__sprite">
             <div class=${heroFlash ? 'endless-hero--hit' : ''}><${LittleKnight} key=${reaction.id} weapon=${slot.weapon} armor=${slot.armor} pose=${reaction.pose} variant=${reaction.variant} /></div>
             ${heroDmgFloats.map(f => html`
-              <div key=${f.id} style=${{ position:'absolute', top:'20px', left:0, right:0, display:'flex', justifyContent:'center', pointerEvents:'none' }}>
+              <div key=${f.id} class="float-layer float-layer--hero">
                 <div class="hero-dmg-float">-${f.value}</div>
               </div>
             `)}
@@ -506,7 +506,7 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
           <div class="endless-opponent">
             <${encounter.sprite} key=${actor} kind=${actor} actor=${actor} flash=${flashEnemy} falling=${fallingEnemy} boss=${isBoss} />
             ${dmgFloats.map(f => html`
-              <div key=${f.id} style=${{ position:'absolute', top:'30px', left:0, right:0, display:'flex', justifyContent:'center', pointerEvents:'none' }}>
+              <div key=${f.id} class="float-layer float-layer--enemy">
                 <div class="dmg-float">-${f.value}</div>
               </div>
             `)}
