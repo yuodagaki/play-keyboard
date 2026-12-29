@@ -34,7 +34,7 @@ export function FiveWordScreen({ record, onFinish, onBack }) {
       let next;
       if (guide === null) {
         playSound('miss');
-        next = { ...current, start, miss: true, misses: current.misses + 1 };
+        next = { ...current, start, miss: true, wrong: event.key, misses: current.misses + 1 };
       } else if (typed === guide && current.index === questions.length - 1) {
         run.current = null;
         const elapsed = Math.round(now - start);
@@ -76,6 +76,6 @@ export function FiveWordScreen({ record, onFinish, onBack }) {
         <button class="pixel-button" onClick=${begin}>ちょうせんする</button>
       `}
     </div>
-    ${view && !result && html`<${KeyboardGuide} nextChar=${guide[view.typed.length]} flashError=${view.miss} />`}
+    ${view && !result && html`<${KeyboardGuide} nextChar=${guide[view.typed.length]} flashError=${view.miss} wrongKey=${view.wrong} />`}
   </div>`;
 }

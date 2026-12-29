@@ -50,7 +50,7 @@ function keyShadow(key, nextChar, availKeys) {
 
 // weakKeys: にがてなキー（小文字）。キーの右上に赤い印をつける
 // visible / onToggle を わたすと 外から かくす・みせるを 持てる（バトルの ガイドなしボーナス用）
-export function KeyboardGuide({ nextChar, availableKeys, flashError, weakKeys = [], visible: visibleProp, onToggle }) {
+export function KeyboardGuide({ nextChar, availableKeys, flashError, wrongKey, weakKeys = [], visible: visibleProp, onToggle }) {
   const [visibleState, setVisibleState] = useState(true);
   const visible = visibleProp ?? visibleState;
   const toggle = () => (onToggle ? onToggle(!visible) : setVisibleState(v => !v));
@@ -59,6 +59,7 @@ export function KeyboardGuide({ nextChar, availableKeys, flashError, weakKeys = 
   // フェーズA は まだ ならっていないキーに 印を出さない
   const weakSet = new Set(weakKeys.map(k => k.toUpperCase()).filter(k => !availKeys.size || availKeys.has(k)));
 
+  const upperWrong = flashError ? wrongKey?.toUpperCase() : null;
   const activeFinger = upperNext ? [KEY_FINGER[upperNext]].filter(Boolean) : [];
 
   return html`
@@ -88,7 +89,7 @@ export function KeyboardGuide({ nextChar, availableKeys, flashError, weakKeys = 
                 return html`
                   <div
                     key=${k}
-                    class="key-cap ${isNext ? 'key-cap--next' : isAvail ? 'key-cap--available' : 'key-cap--inactive'} ${isHome ? 'key-cap--home' : ''} ${weakSet.has(k) ? 'key-cap--weak' : ''}"
+                    class="key-cap ${isNext ? 'key-cap--next' : isAvail ? 'key-cap--available' : 'key-cap--inactive'} ${isHome ? 'key-cap--home' : ''} ${weakSet.has(k) ? 'key-cap--weak' : ''} ${upperWrong === k ? 'key-cap--wrong' : ''}"
                     style=${{
                       background: bg,
                       color,

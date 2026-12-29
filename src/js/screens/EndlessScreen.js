@@ -89,6 +89,7 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
   const [dmgFloats, setDmgFloats] = useState([]);
   const [heroDmgFloats, setHeroDmgFloats] = useState([]);
   const [flashError, setFlashError] = useState(false);
+  const [wrongKey, setWrongKey] = useState(null); // ミスで おしたキー
   const [timerKey, setTimerKey] = useState(0);
   const [levelUpMsg, setLevelUpMsg] = useState('');
 
@@ -260,6 +261,7 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
         setCombo(0);
         // Typo → enemy attacks (keep typed as-is, retry from wrong character)
         setFlashError(true);
+        setWrongKey(key);
         setTimeout(() => setFlashError(false), 350);
 
         const dmg = Math.max(1, Math.ceil(enemyAtkVal * ENDLESS.MISS_DMG_RATE) - heroDef);
@@ -537,7 +539,8 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
       </div>
 
       <!-- キーボードガイド -->
-      <${KeyboardGuide} nextChar=${nextChar} availableKeys="" flashError=${flashError} />
+      <${KeyboardGuide} nextChar=${nextChar} availableKeys="" flashError=${flashError}
+        wrongKey=${wrongKey} />
 
       <!-- ループバナー -->
       ${loopBanner && html`

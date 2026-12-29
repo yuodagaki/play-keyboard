@@ -12,7 +12,7 @@ import { EnemySVG } from '../components/EnemySVG.js';
 import { KeyboardGuide } from '../components/KeyboardGuide.js';
 import { TutorialOverlay } from '../components/TutorialOverlay.js';
 import { createRomajiQuestion, romajiGuide, romajiFinished } from '../utils/romaji.js';
-import { stageQuestionPool } from '../data/stageQuestions.js';
+import { stageQuestionPool, NEW_KEY_RATE } from '../data/stageQuestions.js';
 import { getStage, getWords } from '../data/loader.js';
 import { playSound, playCombo, startBgm, stopBgm } from '../utils/sound.js';
 import { countKey, weakKeys, wordsWithKeys, WEAK_KEY_QUESTION_RATE } from '../utils/weakKeys.js';
@@ -56,7 +56,8 @@ function pickQuestion(stage, words, practiceQueue, weak = []) {
   const pool = stageQuestionPool(stage, words);
   // にがてなキーを含む問題を ときどき まぜる
   const weakPool = Math.random() < WEAK_KEY_QUESTION_RATE ? wordsWithKeys(pool, weak) : [];
-  const list = weakPool.length ? weakPool : pool;
+  let list = weakPool.length ? weakPool : pool;
+  if (!weakPool.length && stage.newKeys && Math.random() < NEW_KEY_RATE) list = stage.newKeys;
   const word = list[Math.floor(Math.random() * list.length)];
   return createRomajiQuestion(word);
 }
@@ -78,6 +79,7 @@ export function BattleScreen({ stageId, slot, onClear, onBack, onGuideToggle, tu
   const [flashEnemy, setFlashEnemy] = useState(false);
   const [fallingEnemy, setFallingEnemy] = useState(false);
   const [flashError, setFlashError] = useState(false);
+  const [wrongKey, setWrongKey] = useState(null); // ミスで おしたキー
   const [missPulse, setMissPulse] = useState(false);
   const [reaction, reactKnight, settleKnight] = useKnightReaction();
   const [dmgFloats, setDmgFloats] = useState([]);
@@ -329,6 +331,7 @@ export function BattleScreen({ stageId, slot, onClear, onBack, onGuideToggle, tu
         setTotalKeys(newTK);
         setAccuracy(correctKeys === 0 ? 0 : Math.round(correctKeys / newTK * 100));
         setFlashError(true);
+        setWrongKey(key);
         setMissPulse(true);
         reactKnight('sad');
         // ミスでコンボは 0 にもどる。区切りまで届いていたら、その回のさいこうを見せてほめる
@@ -490,6 +493,7 @@ export function BattleScreen({ stageId, slot, onClear, onBack, onGuideToggle, tu
         nextChar=${nextChar}
         availableKeys=${isPhaseA ? stage.availableKeys : ''}
         flashError=${flashError}
+        wrongKey=${wrongKey}
         weakKeys=${weakRef.current}
         visible=${guideVisible}
         onToggle=${toggleGuide}

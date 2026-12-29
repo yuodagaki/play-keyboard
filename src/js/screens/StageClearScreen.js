@@ -165,21 +165,26 @@ export function StageClearScreen({ result, slot, onOpenShop, onNext, onWorldMap,
       <${Confetti} />
       <div class="result-panel">
         <h1><${PixelText} scale=${3} color="#66422c">ステージクリア！<//></h1>
-        <div><${PixelText}>${'ステージ ' + stageId + '　せいかくさ ' + accuracy + '% で ほし ' + stars + 'こ！'}<//></div>
         <${StarRow} stars=${stars} />
         ${stars < 3 && html`<div class="result-goal"><${PixelText}>${nextStarHint(accuracy, result.maxCombo)}<//></div>`}
-        <div class="result-row">
-          <${PixelText}>${growthMessage(result)}<//>
-          <${ComboRecord} maxCombo=${result.maxCombo} prevBestCombo=${result.prevBestCombo} />
-        </div>
-        <${WeakKeys} keyStats=${result.keyStats} />
+        <div><${PixelText}>${growthMessage(result)}<//></div>
         <div class="result-cards">
           ${!journey && ![12, 21, 25].includes(stageId) && html`<div class="result-hero"><${LittleKnight} weapon=${slot.weapon} armor=${slot.armor} pose="happy" /></div>`}
           <div class="result-card">
             <div><${PixelText}>コインを ゲット<//></div>
             <div><img class="result-coin" src="art/shop/coin.png" alt="" /> <${PixelText} scale=${2} color="#895027">${'+' + displayCoins}<//></div>
-            <${RewardBreakdown} reward=${reward} stars=${stars} />
           </div>
+        </div>
+        <details class="result-more">
+          <summary><${PixelText}>くわしく<//></summary>
+          <div class="result-more__body" onClick=${e => { e.currentTarget.parentElement.open = false; }}>
+        <div><${PixelText}>${'ステージ ' + stageId + '　せいかくさ ' + accuracy + '% で ほし ' + stars + 'こ！'}<//></div>
+        <div class="result-row">
+          <${ComboRecord} maxCombo=${result.maxCombo} prevBestCombo=${result.prevBestCombo} />
+        </div>
+        <${WeakKeys} keyStats=${result.keyStats} />
+            <${RewardBreakdown} reward=${reward} stars=${stars} />
+            <div class="result-cards">
           ${cpm > 0 && html`<div class="result-card">
             <div><${PixelText}>1ぷんに<//></div>
             <div><${PixelText} scale=${2}>${cpm + 'かい'}<//></div>
@@ -192,7 +197,10 @@ export function StageClearScreen({ result, slot, onOpenShop, onNext, onWorldMap,
             <div class="result-speed" aria-label=${'はやさ ' + result.speedLevel + ' / 5'}>${speedMeter(result.speedLevel)}</div>
             <div><${PixelText}>まずは せいかくに うとう！<//></div>
           </div>`}
-        </div>
+            </div>
+            <${PixelText}>おすと とじるよ<//>
+          </div>
+        </details>
         ${wish && html`<div class="result-wish">
           <img src=${itemArt(wish)} alt="" style=${wish.tint ? { filter: wish.tint } : undefined} />
           <${PixelText}>${wish.name + (canBuyWish ? ' が かえるよ！' : ' まで あと ' + (wish.cost - slot.coins) + 'まい')}<//>
