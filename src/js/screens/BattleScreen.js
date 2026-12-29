@@ -51,6 +51,9 @@ const wordEffects = {
   みずをくもう: 'water',
 };
 
+// ガイドを かくしたら、ページを ひらいている あいだは つぎの バトルでも かくしたまま
+let rememberedGuideVisible = true;
+
 function pickQuestion(stage, words, practiceQueue, weak = []) {
   if (practiceQueue.length) return createRomajiQuestion(practiceQueue.shift());
   const pool = stageQuestionPool(stage, words);
@@ -96,6 +99,15 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
   // このバトルの キーごとの せいかい・ミス
   const keyStatsRef = useRef({});
   const weakRef = useRef(weakKeys(slot.keyStats));
+  // ガイドなしボーナス: さいごまで ガイドを 見ずに 打てたか
+  const [guideVisible, setGuideVisible] = useState(rememberedGuideVisible);
+  const guideVisibleRef = useRef(guideVisible);
+  const guideUsedRef = useRef(false);
+  const toggleGuide = (next) => {
+    rememberedGuideVisible = next;
+    guideVisibleRef.current = next;
+    setGuideVisible(next);
+  };
   // コンボ: 打鍵ハンドラが古い state を見ないよう ref で数え、表示用に state へ写す
   const comboRef = useRef(0);
   const maxComboRef = useRef(0);
@@ -149,6 +161,7 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
     setEnemies(Array.from({ length: stage.enemyCount }, () => ({ hp: stage.enemyMaxHP })));
     setEnemyIdx(0);
     keyStatsRef.current = {};
+    guideUsedRef.current = false;
     setQuestion(pickQuestion(stage, words, practiceQueue.current, weakRef.current));
     setTyped('');
     setCorrectKeys(0);
@@ -200,6 +213,7 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
       if (nextGuide !== null) {
         playSound('correct');
         countKey(keyStatsRef.current, key, true);
+        if (guideVisibleRef.current) guideUsedRef.current = true;
         settleKnight();
         const newCK = correctKeys + 1;
         const newTK = totalKeys + 1;
@@ -280,7 +294,7 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
                   const finalCpm = stage.phase === 'A' ? 0 : measuredCpm;
                   const reward = calcStageReward({
                     stage, stars, keyCoins: wholeCoins(keyCoinRef.current), comboCoins: comboCoinRef.current,
-                    armor: slot.armor, previous: slot.progress?.[stageId], cpm: finalCpm,
+                    armor: slot.armor, previous: slot.progress?.[stageId], cpm: finalCpm, noGuide: !guideUsedRef.current,
                   });
                   onClear({ stageId, stars, reward, dailyKeys: dailyUsedRef.current, accuracy: finalAcc, cpm: finalCpm, misses: newTK - newCK, maxCombo: maxComboRef.current, keyStats: keyStatsRef.current, speedLevel: stage.phase === 'A' ? speedLevel(measuredCpm) : 0 });
                 } else {
@@ -475,6 +489,8 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
         availableKeys=${isPhaseA ? stage.availableKeys : ''}
         flashError=${flashError}
         weakKeys=${weakRef.current}
+        visible=${guideVisible}
+        onToggle=${toggleGuide}
       />
 
       <!-- チュートリアル（ステップ3-4はバトル画面） -->

@@ -24,6 +24,7 @@ function rewardLines(reward, stars) {
     ['そうびボーナス（' + reward.armorPct + '%）', reward.armorCoins],
     ['はじめての ほし3つ！', reward.perfectBonus],
     ['じこベスト こうしん！', reward.recordBonus],
+    ['ガイドなしで クリア！', reward.noGuideBonus ?? 0],
   ].filter(([, value]) => value > 0);
 }
 
@@ -170,14 +171,16 @@ export function StageClearScreen({ result, slot, onOpenShop, onNext, onWorldMap,
       <${Confetti} />
       <div class="result-panel">
         <h1><${PixelText} scale=${3} color="#66422c">ステージクリア！<//></h1>
-        <div><${PixelText}>${'ステージ ' + stageId}<//></div>
-        <div><${PixelText}>${'せいかくさ ' + accuracy + '% で ほし ' + stars + 'こ！'}<//></div>
+        <div><${PixelText}>${'ステージ ' + stageId + '　せいかくさ ' + accuracy + '% で ほし ' + stars + 'こ！'}<//></div>
         <${StarRow} stars=${stars} />
         ${stars < 3 && html`<div class="result-goal"><${PixelText}>${nextStarHint(accuracy, result.maxCombo)}<//></div>`}
-        <div><${PixelText}>${growthMessage(result)}<//></div>
-        <${ComboRecord} maxCombo=${result.maxCombo} prevBestCombo=${result.prevBestCombo} />
+        <div class="result-row">
+          <${PixelText}>${growthMessage(result)}<//>
+          <${ComboRecord} maxCombo=${result.maxCombo} prevBestCombo=${result.prevBestCombo} />
+        </div>
         <${WeakKeys} keyStats=${result.keyStats} />
         <div class="result-cards">
+          ${!journey && ![12, 21, 25].includes(stageId) && html`<div class="result-hero"><${LittleKnight} weapon=${slot.weapon} armor=${slot.armor} pose="happy" /></div>`}
           <div class="result-card">
             <div><${PixelText}>コイン獲得<//></div>
             <div><img class="result-coin" src="art/shop/coin.png" alt="" /> <${PixelText} scale=${2} color="#895027">${'+' + displayCoins}<//></div>
@@ -200,8 +203,8 @@ export function StageClearScreen({ result, slot, onOpenShop, onNext, onWorldMap,
           <img src=${itemArt(wish)} alt="" style=${wish.tint ? { filter: wish.tint } : undefined} />
           <${PixelText}>${wish.name + (canBuyWish ? ' が かえるよ！' : ' まで あと ' + (wish.cost - slot.coins) + 'まい')}<//>
         </div>`}
-        <!-- ヒーロー -->
-        ${journey ? html`<${JourneyScene} world=${journey}><${LittleKnight} weapon=${slot.weapon} armor=${slot.armor} pose="happy" /><//>` : stageId === 25 ? html`<${MistShelter}><${LittleKnight} weapon=${slot.weapon} armor=${slot.armor} pose="happy" /></${MistShelter}>` : html`<div class=${stageId === 21 ? "island-farewell island-scene island-ring" : stageId === 12 ? "cave-farewell cave-mine" : ""} style=${{ marginBottom:'24px' }}>
+        <!-- ヒーロー（ワールドの さいごなど とくべつな 場面だけ 下に 大きく。ふつうは カードの よこ） -->
+        ${journey ? html`<${JourneyScene} world=${journey}><${LittleKnight} weapon=${slot.weapon} armor=${slot.armor} pose="happy" /><//>` : stageId === 25 ? html`<${MistShelter}><${LittleKnight} weapon=${slot.weapon} armor=${slot.armor} pose="happy" /></${MistShelter}>` : (stageId === 21 || stageId === 12) && html`<div class=${stageId === 21 ? "island-farewell island-scene island-ring" : "cave-farewell cave-mine"} style=${{ marginBottom:'24px' }}>
           <${LittleKnight} weapon=${slot.weapon} armor=${slot.armor} pose="happy" />
           ${stageId === 21 && html`<${IslandSprite} kind="pair" />`}
           ${stageId === 12 && html`<${CaveSprite} kind="chief" scene="exit" />`}

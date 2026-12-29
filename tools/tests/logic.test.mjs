@@ -71,3 +71,13 @@ test('speedLevel / speedMeter: フェーズA の はやさメーター', () => {
   assert.equal(speedLevel(60), 5);
   assert.equal(speedMeter(2), '⚡⚡・・・');
 });
+
+import { calcStageReward } from '../../src/js/utils/reward.js';
+test('calcStageReward: ガイドなしボーナスは クリアしたときだけ', () => {
+  const stage = { coinReward: 40, coinPerKey: 1 };
+  assert.equal(calcStageReward({ stage, stars: 2, keyCoins: 0, armor: 'none', noGuide: true }).noGuideBonus, 20);
+  assert.equal(calcStageReward({ stage, stars: 2, keyCoins: 0, armor: 'none' }).noGuideBonus, 0);
+  assert.equal(calcStageReward({ stage, stars: 0, keyCoins: 0, armor: 'none', noGuide: true }).noGuideBonus, 0);
+  const r = calcStageReward({ stage, stars: 1, keyCoins: 10, armor: 'none', noGuide: true });
+  assert.equal(r.total, 10 + 40 + 20);
+});

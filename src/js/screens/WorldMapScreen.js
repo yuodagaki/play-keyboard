@@ -11,7 +11,7 @@ import { TutorialOverlay } from '../components/TutorialOverlay.js';
 import { stageQuestionPool } from '../data/stageQuestions.js';
 import { getWorlds, getStages, getWords, itemsSync } from '../data/loader.js';
 import { startBgm, stopBgm, playSound } from '../utils/sound.js';
-import { STAR_MULTIPLIER, dailyKeysLeft, comboBonus } from '../utils/reward.js';
+import { STAR_MULTIPLIER, NO_GUIDE_RATE, dailyKeysLeft, comboBonus } from '../utils/reward.js';
 
 // いまのそうび の なまえ（いろちがいも items.json の name で出す）
 function itemName(id) {
@@ -129,6 +129,7 @@ function StagePopup({ stage, world, words, slot, onChallenge, onClose }) {
           <div>クリアボーナス ${stage.coinReward}まい（ほし3つなら ${Math.floor(stage.coinReward * STAR_MULTIPLIER[3])}まい）</div>
           ${stars < 3 && html`<div>はじめて ほし3つで さらに +${stage.coinReward * 2}まい</div>`}
           <div>10コンボで +${comboBonus(stage, 10)}まい（コンボが のびるほど ふえる）</div>
+          <div>キーボードを かくして クリアで +${Math.floor(stage.coinReward * NO_GUIDE_RATE)}まい</div>
           ${bestCombo > 0 && html`<div class="stage-popup__combo">さいこう ${bestCombo}コンボ</div>`}
         </div>
         ${status === 'cleared' && html`

@@ -49,8 +49,11 @@ function keyShadow(key, nextChar, availKeys) {
 }
 
 // weakKeys: にがてなキー（小文字）。キーの右上に赤い印をつける
-export function KeyboardGuide({ nextChar, availableKeys, flashError, weakKeys = [] }) {
-  const [visible, setVisible] = useState(true);
+// visible / onToggle を わたすと 外から かくす・みせるを 持てる（バトルの ガイドなしボーナス用）
+export function KeyboardGuide({ nextChar, availableKeys, flashError, weakKeys = [], visible: visibleProp, onToggle }) {
+  const [visibleState, setVisibleState] = useState(true);
+  const visible = visibleProp ?? visibleState;
+  const toggle = () => (onToggle ? onToggle(!visible) : setVisibleState(v => !v));
   const upperNext = nextChar?.toUpperCase();
   const availKeys = new Set((availableKeys ?? '').toUpperCase().split(''));
   // フェーズA は まだ ならっていないキーに 印を出さない
@@ -60,7 +63,7 @@ export function KeyboardGuide({ nextChar, availableKeys, flashError, weakKeys = 
 
   return html`
     <div class="keyboard-guide">
-      <button class="keyboard-guide__toggle" onClick=${() => setVisible(v => !v)}>
+      <button class="keyboard-guide__toggle" onClick=${toggle}>
         ${visible ? 'かくす' : 'みせる'}
       </button>
       ${visible && weakSet.size > 0 && html`<div class="keyboard-guide__weak-legend">にがてなキー</div>`}

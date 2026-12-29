@@ -1728,3 +1728,5 @@
   letter-spacing: 2px;
 }
 .result-speed { font-size: 32px; letter-spacing: 4px; }
+.result-row { display: flex; justify-content: center; align-items: center; gap: 16px; }
+.result-hero { display: flex; align-items: flex-end; }

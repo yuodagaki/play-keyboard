@@ -42,6 +42,9 @@ export function nextStarHint(accuracy, maxCombo = 0) {
   return 'あと ' + (goal - accuracy) + '% で ほし' + (stars + 1) + 'つ！';
 }
 
+// ガイドなしボーナス: キーボードガイドを さいごまで かくして クリアしたとき coinReward × この値
+export const NO_GUIDE_RATE = 0.5;
+
 // じこベスト更新ボーナス: 前回ベストより この値以上 CPM が上がったときだけ
 export const RECORD_MIN_GAIN = 3;
 
@@ -126,7 +129,7 @@ export function calcEndlessReward({ keyCoins, killCoins, comboCoins = 0, armor }
 
 // ステージ終了時の報酬内訳
 // comboCoins は そうびボーナス・きょうの2ばい の対象にしない（べつの行で見せる）
-export function calcStageReward({ stage, stars, keyCoins, comboCoins = 0, armor, previous = {}, cpm = 0 }) {
+export function calcStageReward({ stage, stars, keyCoins, comboCoins = 0, armor, previous = {}, cpm = 0, noGuide = false }) {
   const cleared = stars > 0;
   const clearCoins = cleared ? Math.floor(stage.coinReward * STAR_MULTIPLIER[stars]) : 0;
   const armorPct = armorPctOf(armor);
@@ -134,14 +137,16 @@ export function calcStageReward({ stage, stars, keyCoins, comboCoins = 0, armor,
   const perfectBonus = cleared && stars === 3 && (previous.stars ?? 0) < 3 ? stage.coinReward * 2 : 0;
   const prevBest = previous.bestCpm ?? 0;
   const recordBonus = cleared && prevBest > 0 && cpm >= prevBest + RECORD_MIN_GAIN ? stage.coinReward : 0;
+  const noGuideBonus = cleared && noGuide ? Math.floor(stage.coinReward * NO_GUIDE_RATE) : 0;
   return {
     keyCoins,
     comboCoins,
     clearCoins,
+    noGuideBonus,
     armorCoins,
     armorPct: Math.round(armorPct * 100),
     perfectBonus,
     recordBonus,
-    total: keyCoins + comboCoins + clearCoins + armorCoins + perfectBonus + recordBonus,
+    total: keyCoins + comboCoins + clearCoins + armorCoins + perfectBonus + recordBonus + noGuideBonus,
   };
 }
