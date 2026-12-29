@@ -7,6 +7,7 @@ import { isWrongInputMode } from '../../src/js/utils/inputMode.js';
 import { nextInterval, enemyTimerMs } from '../../src/js/utils/endlessTimer.js';
 import { nextGuideLevel, slotGuideLevel } from '../../src/js/utils/guide.js';
 import { touch, needsRest } from '../../src/js/utils/rest.js';
+import { earnedBadges } from '../../src/js/utils/badges.js';
 import { calcStars, nextStarHint, STAR_RULES } from '../../src/js/utils/reward.js';
 import { countKey, mergeKeyStats, weakKeys, learnedKeys, wordsWithKeys, keyLabel } from '../../src/js/utils/weakKeys.js';
 
@@ -185,4 +186,10 @@ test('きゅうけい: つづけて 15分で 知らせ、5分 休めば 数え�
   assert.equal(needsRest(state, 15 * 60000), true);
   state = touch(state, state.last + 5 * 60000);
   assert.equal(needsRest(state, state.last), false);
+});
+
+test('バッジ: 段の キーが ぜんぶ とくいに なると もらえ、あとで 下手に なっても 消えない', () => {
+  const good = Object.fromEntries([...'zbnm'].map(k => [k, { hit: 10, miss: 0 }]));
+  assert.deepEqual(earnedBadges({ keyStats: good }), ['bottom']);
+  assert.deepEqual(earnedBadges({ keyStats: { z: { hit: 1, miss: 9 } }, badges: ['bottom'] }), ['bottom']);
 });

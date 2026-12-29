@@ -146,7 +146,7 @@ export function StageClearScreen({ result, slot, onOpenShop, onNext, onWorldMap,
       <h1><${PixelText} scale=${2}>もうすこし！<//></h1>
       <div><${PixelText}>${'せいかくさ ' + accuracy + '%'}<//></div>
       <div><${PixelText}>${growthMessage(result)}<//></div>
-      <${LearnedKeys} keys=${result.learned} />
+      <${LearnedKeys} keys=${result.learned} badges=${result.badges} />
       <${ComboRecord} maxCombo=${result.maxCombo} prevBestCombo=${result.prevBestCombo} />
       <${WeakKeys} keyStats=${result.keyStats} />
       <div class="result-goal"><${PixelText} scale=${2}>${nextStarHint(accuracy, result.maxCombo)}<//></div>
@@ -170,7 +170,7 @@ export function StageClearScreen({ result, slot, onOpenShop, onNext, onWorldMap,
         <${StarRow} stars=${stars} />
         ${stars < 3 && html`<div class="result-goal"><${PixelText}>${nextStarHint(accuracy, result.maxCombo)}<//></div>`}
         <div><${PixelText}>${growthMessage(result)}<//></div>
-        <${LearnedKeys} keys=${result.learned} />
+        <${LearnedKeys} keys=${result.learned} badges=${result.badges} />
         <div class="result-cards">
           ${!journey && ![12, 21, 25].includes(stageId) && html`<div class="result-hero"><${LittleKnight} weapon=${slot.weapon} armor=${slot.armor} pose="happy" /></div>`}
           <div class="result-card">

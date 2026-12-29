@@ -44,7 +44,7 @@ export function EndlessGameOverScreen({ result, slot, onRetry, onWorldMap }) {
           <div><img class="result-coin" src="art/shop/coin.png" alt="" /> <${PixelText}>${'コイン +' + reward.total}<//></div>
           ${coinLines.map(([label, value]) => html`<div key=${label}><${PixelText}>${label + ' +' + value}<//></div>`)}
         </div>`}
-        <${LearnedKeys} keys=${result.learned} />
+        <${LearnedKeys} keys=${result.learned} badges=${result.badges} />
         ${isBest && html`<p><img class="result-coin" src="art/ui/trophy.png" alt="" /> <${PixelText}>じこベスト こうしん！<//></p>`}
         <div class="result-actions">
           <${ResultButton} label="ワールドマップへ" icon="back" shortcut="Esc" onClick=${onWorldMap} />

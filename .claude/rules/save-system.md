@@ -41,6 +41,7 @@ type SaveSlot = {
   guideLevel?: 'full' | 'finger' | 'off', // キーボードガイドの 段階（つぎの バトルでも そのまま）
   guideHidden?: boolean,    // 前の セーブの「かくす」。guideLevel が ないときだけ 読む
   saleAnnounced?: boolean,  // お店の きつねが エンドレスの おいわいセールを 知らせたか（1回だけ）
+  badges?: string[],        // とった キーの まとまりの バッジ（home / top / bottom。utils/badges.js）
   keyStats: Record<string, { hit: number, miss: number }>,  // キーごとの せいかい・ミス（にがてなキー。ステージ・エンドレス・5もん（さいごまで 打ったとき）で 記録。1キー60回を超えたら半分にする）
 }
 ```

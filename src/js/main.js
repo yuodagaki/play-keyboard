@@ -6,6 +6,7 @@ import { createRoot } from 'https://esm.sh/react-dom/client';
 import { saveSlot } from './utils/save.js';
 import { todayKey, dailyKeysUsed } from './utils/reward.js';
 import { mergeKeyStats, learnedKeys } from './utils/weakKeys.js';
+import { BADGES, earnedBadges } from './utils/badges.js';
 import { itemPrice } from './utils/price.js';
 import { preloadAll } from './data/loader.js';
 import { isMuted, toggleMute } from './utils/sound.js';
@@ -20,6 +21,13 @@ import { EndlessGameOverScreen }  from './screens/EndlessGameOverScreen.js';
 import { RecordScreen }           from './screens/RecordScreen.js';
 import { RestNotice }             from './components/RestNotice.js';
 import { InputModeNotice }        from './components/InputModeNotice.js';
+
+// キーの 記録を 足した セーブに バッジを つける。fresh は こんかい とれた バッジの 名前
+function withBadges(before, after) {
+  const badges = earnedBadges(after);
+  const fresh = BADGES.filter(b => badges.includes(b.id) && !before.badges?.includes(b.id)).map(b => b.name);
+  return { slot: { ...after, badges }, fresh };
+}
 
 function useViewportScale() {
   const calc = () => Math.min(window.innerWidth / 1280, window.innerHeight / 720);
@@ -95,9 +103,10 @@ function App() {
       record.bestCpm = Math.max(previous.bestCpm ?? 0, cpm);
       if (stageId === slot.maxUnlocked) newSlot.maxUnlocked = Math.min(stageId + 1, 56);
     }
-    setSlot(newSlot);
-    saveSlot(newSlot);
-    setClearResult({ ...result, prevBestCpm: previous.bestCpm ?? 0, prevBestCombo: previous.bestCombo ?? 0, previous: previous.lastAttempt, learned: learnedKeys(slot.keyStats, newSlot.keyStats, result.keyStats) });
+    const { slot: saved, fresh } = withBadges(slot, newSlot);
+    setSlot(saved);
+    saveSlot(saved);
+    setClearResult({ badges: fresh, ...result, prevBestCpm: previous.bestCpm ?? 0, prevBestCombo: previous.bestCombo ?? 0, previous: previous.lastAttempt, learned: learnedKeys(slot.keyStats, newSlot.keyStats, result.keyStats) });
     setScreen('stageclear');
   };
 
@@ -125,8 +134,9 @@ function App() {
         daily: { date: today, keys: dailyKeysUsed(slot, today) + dailyKeys },
         keyStats: mergeKeyStats(slot.keyStats, keyStats),
       };
-      setSlot(newSlot);
-      saveSlot(newSlot);
+      const { slot: saved } = withBadges(slot, newSlot);
+      setSlot(saved);
+      saveSlot(saved);
       if (reward.total > 0) setMapNotice('がんばったぶん +' + reward.total + ' コイン');
     }
     setScreen('worldmap');
@@ -169,9 +179,10 @@ function App() {
       daily: { date: today, keys: dailyKeysUsed(slot, today) + dailyKeys },
       keyStats: mergeKeyStats(slot.keyStats, result.keyStats),
     };
-    setSlot(newSlot);
-    saveSlot(newSlot);
-    setEndlessResult({ ...result, isBest, learned: learnedKeys(slot.keyStats, newSlot.keyStats, result.keyStats) });
+    const { slot: saved, fresh } = withBadges(slot, newSlot);
+    setSlot(saved);
+    saveSlot(saved);
+    setEndlessResult({ badges: fresh, ...result, isBest, learned: learnedKeys(slot.keyStats, newSlot.keyStats, result.keyStats) });
     setScreen('endlessgameover');
   };
 
@@ -257,8 +268,9 @@ function App() {
       const record = slot.fiveWordsV1;
       const finish = (lastMs, keyStats) => {
         const updated = { ...slot, keyStats: mergeKeyStats(slot.keyStats, keyStats), fiveWordsV1: { lastMs, bestMs: Math.min(record?.bestMs ?? lastMs, lastMs) } };
-        saveSlot(updated);
-        setSlot(updated);
+        const { slot: saved } = withBadges(slot, updated);
+        saveSlot(saved);
+        setSlot(saved);
         return learnedKeys(slot.keyStats, updated.keyStats, keyStats);
       };
       return html`<${FiveWordScreen} record=${record} onFinish=${finish} onBack=${handleBattleBack} />`;

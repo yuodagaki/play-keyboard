@@ -5,6 +5,8 @@ import { weakKeys, keyLabel } from '../utils/weakKeys.js';
 import { keyMastery, fingerName, playSummary, MASTERY_LABEL } from '../utils/keyMastery.js';
 import { playSound } from '../utils/sound.js';
 
+import { BADGES, earnedBadges } from '../utils/badges.js';
+
 const ROWS = [
   ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', '-'],
   ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', ';'],
@@ -67,6 +69,7 @@ function Stat({ icon, label, value, unit }) {
 export function RecordScreen({ slot, onClose }) {
   const stats = slot.keyStats ?? {};
   const sum = playSummary(slot);
+  const badges = earnedBadges(slot);
 
   useEffect(() => {
     const handler = (e) => { if (e.key === 'Escape') onClose(); };
@@ -85,7 +88,12 @@ export function RecordScreen({ slot, onClose }) {
 
       <div class="record-body">
         <section class="record-section">
-          <h2 class="record-section__title">がんばりの きろく</h2>
+          <h2 class="record-section__title">
+            がんばりの きろく
+            ${BADGES.map(b => html`<span key=${b.id} class=${'record-badge' + (badges.includes(b.id) ? ' record-badge--earned' : '')}>
+              ${badges.includes(b.id) ? '🏅' : '・'} ${b.name}
+            </span>`)}
+          </h2>
           <div class="record-stats">
             <${Stat} icon="🏁" label="クリアした ステージ" value=${sum.cleared} unit=${' / ' + TOTAL_STAGES} />
             <${Stat} icon=${html`<img class="pixel-icon" src="art/shop/star.png" alt="" />`} label="あつめた ほし" value=${sum.stars} unit=${' / ' + TOTAL_STAGES * 3} />
