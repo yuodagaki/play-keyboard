@@ -24,7 +24,7 @@ const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 export function simulate({ items, laps = 4, acc = 0.8, cpmBoost = 0, accGain = 0, transition = 25, minutesPerDay = 60, originalsFirst = true, s = 1 }) {
   seed = s;
   const own = new Set(items.filter(i => i.cost === 0).map(i => i.id));
-  let coins = 80, weaponAtk = 1, armorBonus = 0.1, minute = 0, dailyUsed = 0, day = 0;
+  let coins = 180, weaponAtk = 1, armorBonus = 0.1, minute = 0, dailyUsed = 0, day = 0;
   const progress = {};
   const lapEnd = [];
   const buy = () => {

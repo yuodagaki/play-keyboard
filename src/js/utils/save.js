@@ -3,7 +3,7 @@ const MAX_SLOTS = 3;
 
 function defaultGameState() {
   return {
-    coins: 80,
+    coins: 180,          // さいしょの そうび（400）を ステージ5 の あとで かえるように
     weapon: 'wooden',
     armor: 'hat',
     ownedWeapons: ['wooden'],

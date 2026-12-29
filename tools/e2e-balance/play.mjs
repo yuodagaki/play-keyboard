@@ -197,7 +197,7 @@ async function main() {
       const now = new Date().toISOString();
       localStorage.setItem('kba-saves', JSON.stringify([{
         id: '1', name: 'ファイル 1', createdAt: now, lastPlayedAt: now, playtimeMin: 0,
-        coins: 80, weapon: give.weapon, armor: give.armor, ownedWeapons: give.weapons, ownedArmors: give.armors,
+        coins: 180, weapon: give.weapon, armor: give.armor, ownedWeapons: give.weapons, ownedArmors: give.armors,
         ownedSpecials: giveEndless ? ['endless'] : [], progress: {}, maxUnlocked: unlock, endlessRecord: null, daily: null,
       }]));
     }
