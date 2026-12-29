@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createRomajiQuestion, romajiGuide, romajiFinished } from '../../src/js/utils/romaji.js';
 import { isWrongInputMode } from '../../src/js/utils/inputMode.js';
+import { nextInterval, enemyTimerMs } from '../../src/js/utils/endlessTimer.js';
 import { calcStars, nextStarHint, STAR_RULES } from '../../src/js/utils/reward.js';
 import { countKey, mergeKeyStats, weakKeys, wordsWithKeys, keyLabel } from '../../src/js/utils/weakKeys.js';
 
@@ -149,4 +150,12 @@ test('index.html: すべての JS を modulepreload している', () => {
   const listed = [...page.matchAll(/modulepreload" href="(js\/[^"]+)"/g)].map(m => m[1]).sort();
   const files = readdirSync(new URL('js/', root), { recursive: true }).filter(f => f.endsWith('.js')).map(f => 'js/' + f).sort();
   assert.deepEqual(listed, files);
+});
+
+test('エンドレスの 時間切れは 打つ速さに 合わせる', () => {
+  assert.equal(enemyTimerMs(500), 2500);
+  assert.equal(enemyTimerMs(2000), 5000);
+  assert.equal(enemyTimerMs(9000), 6000);
+  assert.equal(nextInterval(2000, 1000), 1800);
+  assert.equal(nextInterval(2000, 60000), 2000);
 });

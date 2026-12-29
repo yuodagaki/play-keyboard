@@ -36,6 +36,7 @@ const DEFAULTS = {
   stages: '1-56',
   acc: 0.8,            // 1回のキーで 正しく打てる確率
   accGain: 0,          // 1周ごとに 正確さが どれだけ上がるか
+  speed: 1,            // 速さの 倍率（1周めから。0.5 = 5〜6歳の そうてい）
   cpmBoost: 0,         // 1周ごとに 速さが どれだけ上がるか（0.1 = +10%）
   transition: 25,      // ステージとステージの間の 画面を見ている時間（秒）
   minutesPerDay: 60,   // 1日に遊ぶ時間（きょうの2ばい のリセットに使う）
@@ -354,7 +355,7 @@ async function main() {
         if (s.stageId !== target.id) throw new Error(`ステージ ${target.id} のはずが ${s.stageId}`);
         const stage = stageById.get(target.id);
         const acc = Math.min(0.99, opt.acc + opt.accGain * (target.lap - 1));
-        const cpm = CPM[stage.phase] * (1 + opt.cpmBoost * (target.lap - 1));
+        const cpm = CPM[stage.phase] * opt.speed * (1 + opt.cpmBoost * (target.lap - 1));
         // 1回のキーにかかる時間: 正しく打てる文字が 1分に cpm こ になるように（ミスの時間も ふくめる）
         battle = { acc, cpm, keyMs: 60000 / cpm * acc, correct: 0, miss: 0, startMs: gameMs, lastKey: null };
         coinsBeforeBattle = s.slot?.coins ?? 0;
@@ -382,7 +383,7 @@ async function main() {
       if (!endlessBot) {
         const lastLap = opt.laps;
         const acc = Math.min(0.99, opt.acc + opt.accGain * (lastLap - 1));
-        const cpm = CPM.G * (1 + opt.cpmBoost * (lastLap - 1));
+        const cpm = CPM.G * opt.speed * (1 + opt.cpmBoost * (lastLap - 1));
         endlessBot = { acc, keyMs: 60000 / cpm * acc, correct: 0, miss: 0, waited: false, coinsBefore: s.slot.coins };
         endlessStart = gameMs;
         shopDone = false;

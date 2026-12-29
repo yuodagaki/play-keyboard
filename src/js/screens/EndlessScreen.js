@@ -10,6 +10,7 @@ import { MistSprite, mistNames } from '../components/MistSprites.js';
 import { JourneyAnimal, journeys, journeyNames } from '../components/JourneySprites.js';
 import { KeyboardGuide } from '../components/KeyboardGuide.js';
 import { createRomajiQuestion, romajiGuide, romajiFinished } from '../utils/romaji.js';
+import { START_INTERVAL_MS, nextInterval, enemyTimerMs } from '../utils/endlessTimer.js';
 import { useTypingInput } from '../utils/useTypingInput.js';
 import { getWords } from '../data/loader.js';
 import { ENDLESS } from '../data/endlessConstants.js';
@@ -94,6 +95,9 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
 
   // Refs for stable timer callbacks
   const timerRef    = useRef(null);
+  const intervalRef = useRef(START_INTERVAL_MS); // 打つ間隔の 平均
+  const lastKeyRef  = useRef(0);
+  const timerMsRef  = useRef(enemyTimerMs(START_INTERVAL_MS));
   const enemyAtkRef = useRef(mobAtk(1));
   const heroDefRef  = useRef(ENDLESS.HERO_DEF_INIT);
   const gameDoneRef = useRef(false);
@@ -167,6 +171,7 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
   function startTimer() {
     clearTimer();
     if (gameDoneRef.current || fallingRef.current) return;
+    timerMsRef.current = enemyTimerMs(intervalRef.current);
     setTimerKey(k => k + 1);
     timerRef.current = setTimeout(() => {
       if (gameDoneRef.current || fallingRef.current) return;
@@ -178,7 +183,7 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
       setTimeout(() => setHeroFlash(false), 350);
       setHeroHP(prev => Math.max(0, prev - dmg));
       startTimer();
-    }, ENDLESS.ENEMY_TIMER_MS);
+    }, timerMsRef.current);
   }
 
   // ─── Keydown handler ────────────────────────────────────────
@@ -215,6 +220,9 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
         setEarnedCoins(earnedNow());
         const newCharCount = charCount + 1;
         setCharCount(newCharCount);
+        const now = Date.now();
+        if (lastKeyRef.current) intervalRef.current = nextInterval(intervalRef.current, now - lastKeyRef.current);
+        lastKeyRef.current = now;
         startTimer();
 
         // 10-char attack
@@ -501,7 +509,7 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
               <div class="endless-timer-label">こうげきまで</div>
               <div class="endless-timer-track">
                 <div key=${timerKey} class="endless-timer-bar"
-                     style=${{ '--timer-dur': `${ENDLESS.ENEMY_TIMER_MS}ms` }} />
+                     style=${{ '--timer-dur': `${timerMsRef.current}ms` }} />
               </div>
             </div>
           </div>

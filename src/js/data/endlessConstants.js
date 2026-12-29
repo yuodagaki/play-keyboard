@@ -14,7 +14,10 @@ export const ENDLESS = {
   MAX_STAT:          999,
 
   ATTACK_EVERY_N:    10,
-  ENEMY_TIMER_MS:    2500,
+  // 手が 止まると こうげきされる 時間 = 打つ間隔の 平均 × RATE（MIN〜MAX）
+  ENEMY_TIMER_RATE:  2.5,
+  ENEMY_TIMER_MIN_MS: 2500,
+  ENEMY_TIMER_MAX_MS: 6000,
   MISS_DMG_RATE:     0.2,   // ミスしたときの ダメージ = てきの こうげき × この値（手が止まったときは そのまま）
   MOB_COUNT:         10,
 
@@ -31,7 +34,7 @@ export const ENDLESS = {
   BOSS_SVG_SCALE:    1.7,
 
   // コイン（→ .claude/rules/reward-system.md）
-  COIN_PER_KEY:      1.2,   // 正しく打った1文字ごと（ステージの coinPerKey にあたる。コンボボーナスもこの値で計算）
-  COIN_MOB:          3,     // 雑魚を たおしたとき
-  COIN_BOSS_PER_LOOP: 20,   // ボスを たおしたとき × ループ数
+  COIN_PER_KEY:      2.4,   // 正しく打った1文字ごと（ステージの coinPerKey にあたる。コンボボーナスもこの値で計算）
+  COIN_MOB:          6,     // 雑魚を たおしたとき
+  COIN_BOSS_PER_LOOP: 40,   // ボスを たおしたとき × ループ数
 };
