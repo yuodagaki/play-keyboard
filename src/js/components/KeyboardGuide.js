@@ -48,10 +48,13 @@ function keyShadow(key, nextChar, availKeys) {
   return '0 2px 0 #B0BEC5';
 }
 
-export function KeyboardGuide({ nextChar, availableKeys, flashError }) {
+// weakKeys: にがてなキー（小文字）。キーの右上に赤い印をつける
+export function KeyboardGuide({ nextChar, availableKeys, flashError, weakKeys = [] }) {
   const [visible, setVisible] = useState(true);
   const upperNext = nextChar?.toUpperCase();
   const availKeys = new Set((availableKeys ?? '').toUpperCase().split(''));
+  // フェーズA は まだ ならっていないキーに 印を出さない
+  const weakSet = new Set(weakKeys.map(k => k.toUpperCase()).filter(k => !availKeys.size || availKeys.has(k)));
 
   const activeFinger = upperNext ? [KEY_FINGER[upperNext]].filter(Boolean) : [];
 
@@ -60,6 +63,7 @@ export function KeyboardGuide({ nextChar, availableKeys, flashError }) {
       <button class="keyboard-guide__toggle" onClick=${() => setVisible(v => !v)}>
         ${visible ? 'かくす' : 'みせる'}
       </button>
+      ${visible && weakSet.size > 0 && html`<div class="keyboard-guide__weak-legend">にがてなキー</div>`}
 
       ${visible && html`
         <${HandGuide}
@@ -81,7 +85,7 @@ export function KeyboardGuide({ nextChar, availableKeys, flashError }) {
                 return html`
                   <div
                     key=${k}
-                    class="key-cap ${isNext ? 'key-cap--next' : isAvail ? 'key-cap--available' : 'key-cap--inactive'} ${isHome ? 'key-cap--home' : ''}"
+                    class="key-cap ${isNext ? 'key-cap--next' : isAvail ? 'key-cap--available' : 'key-cap--inactive'} ${isHome ? 'key-cap--home' : ''} ${weakSet.has(k) ? 'key-cap--weak' : ''}"
                     style=${{
                       background: bg,
                       color,

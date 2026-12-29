@@ -469,6 +469,7 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
         nextChar=${nextChar}
         availableKeys=${isPhaseA ? stage.availableKeys : ''}
         flashError=${flashError}
+        weakKeys=${weakRef.current}
       />
 
       <!-- チュートリアル（ステップ3-4はバトル画面） -->
