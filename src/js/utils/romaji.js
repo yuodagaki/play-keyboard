@@ -49,8 +49,8 @@ export function createRomajiQuestion(text) {
     let choices = [standard, ...(ALTERNATIVES[kana] ?? [])];
     if (kana === 'ん') {
       const next = text[i];
-      if (!next) choices = ['n'];
-      else if ('あいうえおやゆよ'.includes(next)) choices = ['nn'];
+      if (!next) choices = ['nn']; // 本物の 入力と 同じ。n 1回でも 通す（romajiFinished）
+      else if ('あいうえおやゆよなにぬねの'.includes(next)) choices = ['nn'];
       else choices = ['n', 'nn'];
     }
     tokens.push(doubled ? choices.map(s => s[0] + s) : choices);
@@ -72,6 +72,15 @@ export function romajiGuide(tokens, typed) {
     return null;
   }
   return match(0, 0);
+}
+
+// 打ち終わったか。語のおわりの「ん」は n 1回でも おわり（'short'）。
+export function romajiFinished(tokens, typed) {
+  const guide = romajiGuide(tokens, typed);
+  if (guide === null) return null;
+  if (typed === guide) return 'full';
+  const endsWithN = tokens.at(-1)?.[0] === 'nn';
+  return endsWithN && typed + 'n' === guide ? 'short' : null;
 }
 
 export function toRomaji(text) {

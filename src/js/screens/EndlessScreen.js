@@ -9,7 +9,7 @@ import { IslandSprite, islandNames } from '../components/IslandSprites.js';
 import { MistSprite, mistNames } from '../components/MistSprites.js';
 import { JourneyAnimal, journeys, journeyNames } from '../components/JourneySprites.js';
 import { KeyboardGuide } from '../components/KeyboardGuide.js';
-import { createRomajiQuestion, romajiGuide } from '../utils/romaji.js';
+import { createRomajiQuestion, romajiGuide, romajiFinished } from '../utils/romaji.js';
 import { getWords } from '../data/loader.js';
 import { ENDLESS } from '../data/endlessConstants.js';
 import { playSound, playCombo, startBgm, stopBgm } from '../utils/sound.js';
@@ -54,6 +54,8 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
   const [words, setWords] = useState(null);
   const [question, setQuestion] = useState(null);
   const [typed, setTyped] = useState('');
+  // 語のおわりの「ん」を n 1回で おえたあと、つづく 2つめの n は ミスに しない
+  const extraNRef = useRef(false);
   const guide = question ? romajiGuide(question.tokens, typed) : '';
 
   // Enemy
@@ -186,12 +188,17 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
 
     const handler = (e) => {
       if (e.key === 'Escape') { handleQuit(); return; }
+      if (e.repeat) return; // おしっぱなしは 1回だけ
       const key = e.key.toLowerCase();
       if (key.length !== 1 || !/[a-z;,./\-]/.test(key)) return;
+      const extraN = extraNRef.current && key === 'n';
+      extraNRef.current = false;
+      if (extraN) return;
       if (typed.length >= guide.length) return;
 
       const newTyped = typed + key;
       const nextGuide = romajiGuide(question.tokens, newTyped);
+      const finished = romajiFinished(question.tokens, newTyped);
 
       if (nextGuide !== null) {
         playSound('correct');
@@ -237,8 +244,9 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
           }
         }
 
-        if (newTyped.length === nextGuide.length) {
-          setTyped(newTyped);
+        if (finished) {
+          extraNRef.current = finished === 'short';
+          setTyped(nextGuide);
           setTimeout(() => {
             setTyped('');
             setQuestion(pickQuestion(words, heroLevel));

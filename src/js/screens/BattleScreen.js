@@ -11,7 +11,7 @@ import { useState, useEffect, useRef } from 'https://esm.sh/react';
 import { EnemySVG } from '../components/EnemySVG.js';
 import { KeyboardGuide } from '../components/KeyboardGuide.js';
 import { TutorialOverlay } from '../components/TutorialOverlay.js';
-import { createRomajiQuestion, romajiGuide } from '../utils/romaji.js';
+import { createRomajiQuestion, romajiGuide, romajiFinished } from '../utils/romaji.js';
 import { stageQuestionPool } from '../data/stageQuestions.js';
 import { getStage, getWords } from '../data/loader.js';
 import { playSound, playCombo, startBgm, stopBgm } from '../utils/sound.js';
@@ -69,6 +69,8 @@ export function BattleScreen({ stageId, slot, onClear, onBack, onGuideToggle, tu
   const [wordEffect, setWordEffect] = useState(null);
   const [question, setQuestion] = useState(null);
   const [typed, setTyped] = useState('');
+  // 語のおわりの「ん」を n 1回で おえたあと、つづく 2つめの n は ミスに しない
+  const extraNRef = useRef(false);
   const guide = question ? romajiGuide(question.tokens, typed) : '';
   const [correctKeys, setCorrectKeys] = useState(0);
   const [totalKeys, setTotalKeys] = useState(0);
@@ -194,12 +196,16 @@ export function BattleScreen({ stageId, slot, onClear, onBack, onGuideToggle, tu
     if (!stage || !question || fallingEnemy || done || enemies.length === 0) return;
 
     const handler = (e) => {
-      if (tutorialStep > 0) return;
+      if (tutorialStep > 0 || e.repeat) return;
       if (showHomeGuide) { setShowHomeGuide(false); }
       if (e.key === 'Escape') return; // 下の専用ハンドラで処理
 
       const key = e.key.toLowerCase();
       if (key.length !== 1 || !/[a-z;,./\-]/.test(key)) return;
+
+      const extraN = extraNRef.current && key === 'n';
+      extraNRef.current = false;
+      if (extraN) return;
 
       // 単語完了後の遷移待機中は入力を無視
       if (typed.length >= guide.length) return;
@@ -207,6 +213,7 @@ export function BattleScreen({ stageId, slot, onClear, onBack, onGuideToggle, tu
       const expectedKey = guide[typed.length];
       const newTyped = typed + key;
       const nextGuide = romajiGuide(question.tokens, newTyped);
+      const finished = romajiFinished(question.tokens, newTyped);
 
       if (nextGuide !== null) {
         playSound('correct');
@@ -242,9 +249,10 @@ export function BattleScreen({ stageId, slot, onClear, onBack, onGuideToggle, tu
         if (battleStartRef.current === null) battleStartRef.current = Date.now();
         setCpm(calcCpm(newCK, battleStartRef.current));
 
-        if (newTyped.length === nextGuide.length) {
+        if (finished) {
+          extraNRef.current = finished === 'short';
           // 完了状態を一時表示してから遷移（複数文字のみ遅延）
-          setTyped(newTyped);
+          setTyped(nextGuide);
           reactKnight('attack');
           const effect = wordEffects[question.text];
           if (effect) setWordEffect({ kind: effect, id: newCK });

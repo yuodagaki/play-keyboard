@@ -1,6 +1,7 @@
 // 計算だけの関数のテスト。実行: node --test tools/tests/*.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createRomajiQuestion, romajiGuide, romajiFinished } from '../../src/js/utils/romaji.js';
 import { calcStars, nextStarHint, STAR_RULES } from '../../src/js/utils/reward.js';
 import { countKey, mergeKeyStats, weakKeys, wordsWithKeys, keyLabel } from '../../src/js/utils/weakKeys.js';
 
@@ -107,4 +108,19 @@ test('fingerName / playSummary', () => {
   assert.deepEqual(playSummary({ progress: { 1: { stars: 3, bestCombo: 20, bestCpm: 0 }, 2: { stars: 2, bestCombo: 5, bestCpm: 40 }, 3: { bestCombo: 30 } } }),
     { cleared: 2, stars: 5, bestCombo: 30, bestCpm: 40 });
   assert.deepEqual(playSummary({}), { cleared: 0, stars: 0, bestCombo: 0, bestCpm: 0 });
+});
+
+test('語のおわりの ん は nn が お手本で、n 1回でも おわる', () => {
+  const { tokens } = createRomajiQuestion('みかん');
+  assert.equal(romajiGuide(tokens, ''), 'mikann');
+  assert.equal(romajiFinished(tokens, 'mika'), null);
+  assert.equal(romajiFinished(tokens, 'mikan'), 'short');
+  assert.equal(romajiFinished(tokens, 'mikann'), 'full');
+  assert.equal(romajiFinished(createRomajiQuestion('ねこ').tokens, 'neko'), 'full');
+});
+
+test('な行の まえの ん は nn が いる（n 1回だと「な」に ならない）', () => {
+  const { tokens } = createRomajiQuestion('みんな');
+  assert.equal(romajiGuide(tokens, ''), 'minnna');
+  assert.equal(romajiGuide(tokens, 'mina'), null);
 });

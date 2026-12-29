@@ -108,7 +108,10 @@ export function StageClearScreen({ result, slot, onOpenShop, onNext, onWorldMap,
   }, []);
 
   useEffect(() => {
+    // 打っていた いきおい（「ん」の 2つめの n など）で 画面が 進まないように、はじめは 待つ
+    const readyAt = Date.now() + 1000;
     const handler = (e) => {
+      if (e.repeat || Date.now() < readyAt) return;
       const key = e.key.toLowerCase();
       if (!isFail && key === 's') { onOpenShop(); return; }
       if (key === 'm') { onWorldMap(); return; }
