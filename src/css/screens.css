@@ -1466,8 +1466,8 @@
 }
 .result-panel h1 { margin: 0; line-height: 1; }
 .result-panel canvas,.result-panel img { vertical-align: middle; image-rendering: pixelated; }
-.result-stars,.result-cards,.result-actions { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 10px 0; }
-.result-stars img { width: 48px; height: 48px; }
+.result-stars,.result-cards,.result-actions { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 6px 0; }
+.result-stars img { width: 40px; height: 40px; }
 .result-stars .unearned { filter: grayscale(1); opacity: .36; }
 .result-stars .earned { animation: star-pop .4s steps(5) both; }
 .result-cards { align-items: stretch; }
