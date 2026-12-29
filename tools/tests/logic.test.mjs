@@ -1,0 +1,64 @@
+// 計算だけの関数のテスト。実行: node --test tools/tests/*.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { calcStars, nextStarHint, STAR_RULES } from '../../src/js/utils/reward.js';
+import { countKey, mergeKeyStats, weakKeys, wordsWithKeys, keyLabel } from '../../src/js/utils/weakKeys.js';
+
+test('calcStars: せいかくさの きじゅん', () => {
+  assert.equal(calcStars(49), 0);
+  assert.equal(calcStars(STAR_RULES.clear), 1);
+  assert.equal(calcStars(74), 1);
+  assert.equal(calcStars(STAR_RULES.two), 2);
+  assert.equal(calcStars(89), 2);
+  assert.equal(calcStars(STAR_RULES.three), 3);
+});
+
+test('calcStars: 85% ＋ コンボ30 でも ほし3つ', () => {
+  assert.equal(calcStars(85, 30), 3);
+  assert.equal(calcStars(85, 29), 2);
+  assert.equal(calcStars(84, 100), 2);
+});
+
+test('nextStarHint: つぎの ほしまでの めあて', () => {
+  assert.equal(nextStarHint(40), 'あと 10% で ほし1つ！');
+  assert.equal(nextStarHint(60), 'あと 15% で ほし2つ！');
+  assert.match(nextStarHint(86, 0), /コンボ 30 で ほし3つ/);
+  assert.equal(nextStarHint(92), null);
+  assert.equal(nextStarHint(85, 30), null);
+});
+
+test('countKey / weakKeys: ミスが多いキーを 悪い順に', () => {
+  const s = {};
+  for (let i = 0; i < 3; i++) countKey(s, 'r', false);
+  for (let i = 0; i < 2; i++) countKey(s, 'r', true);
+  for (let i = 0; i < 2; i++) countKey(s, 'u', false);
+  for (let i = 0; i < 8; i++) countKey(s, 'u', true);
+  countKey(s, 'k', false);                      // 1回だけのミスは にがてにしない
+  for (let i = 0; i < 20; i++) countKey(s, 'f', true);
+  assert.deepEqual(weakKeys(s), ['r', 'u']);
+  assert.deepEqual(weakKeys(s, 1), ['r']);
+  assert.deepEqual(weakKeys(undefined), []);
+});
+
+test('weakKeys: ミス率が低いキーは にがてにしない', () => {
+  assert.deepEqual(weakKeys({ a: { hit: 30, miss: 3 } }), []);
+});
+
+test('mergeKeyStats: 足して、多くなったら 半分にする', () => {
+  assert.deepEqual(mergeKeyStats({ r: { hit: 1, miss: 2 } }, { r: { hit: 3, miss: 1 }, u: { hit: 1, miss: 0 } }),
+    { r: { hit: 4, miss: 3 }, u: { hit: 1, miss: 0 } });
+  assert.deepEqual(mergeKeyStats({ r: { hit: 50, miss: 10 } }, { r: { hit: 2, miss: 0 } }), { r: { hit: 26, miss: 5 } });
+  assert.deepEqual(mergeKeyStats(undefined, undefined), {});
+});
+
+test('wordsWithKeys: ローマ字で そのキーを打つ問題だけ', () => {
+  assert.deepEqual(wordsWithKeys(['ねこ', 'さる', 'りす'], ['r']), ['さる', 'りす']);
+  assert.deepEqual(wordsWithKeys(['し'], ['h']), ['し']);   // し = shi
+  assert.deepEqual(wordsWithKeys('jfk', ['k']), ['k']);      // フェーズA は 文字列
+  assert.deepEqual(wordsWithKeys(['ねこ'], []), []);
+});
+
+test('keyLabel', () => {
+  assert.equal(keyLabel('r'), 'R');
+  assert.equal(keyLabel('-'), 'ー');
+});
