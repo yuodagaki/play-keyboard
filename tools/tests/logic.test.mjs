@@ -81,3 +81,30 @@ test('calcStageReward: ガイドなしボーナスは クリアしたときだ�
   const r = calcStageReward({ stage, stars: 1, keyCoins: 10, armor: 'none', noGuide: true });
   assert.equal(r.total, 10 + 40 + 20);
 });
+
+import { isOnSale, itemPrice } from '../../src/js/utils/price.js';
+test('itemPrice: ステージ56 を クリアすると エンドレスが 値下げ', () => {
+  const endless = { id: 'endless', cost: 4000, saleCost: 2500, saleAfterStage: 56 };
+  assert.equal(itemPrice(endless, { progress: {} }), 4000);
+  assert.equal(itemPrice(endless, { progress: { 56: { bestCombo: 9 } } }), 4000);   // しっぱいだけでは まだ
+  assert.equal(isOnSale(endless, { progress: { 56: { stars: 1 } } }), true);
+  assert.equal(itemPrice(endless, { progress: { 56: { stars: 1 } } }), 2500);
+  assert.equal(itemPrice({ cost: 400 }, { progress: { 56: { stars: 3 } } }), 400);
+});
+
+import { keyMastery, fingerName, playSummary } from '../../src/js/utils/keyMastery.js';
+test('keyMastery: とくい・れんしゅうちゅう・にがて・まだ', () => {
+  const stats = { f: { hit: 40, miss: 1 }, d: { hit: 8, miss: 1 }, r: { hit: 3, miss: 4 }, j: { hit: 2, miss: 0 } };
+  assert.equal(keyMastery(stats, 'f'), 'good');
+  assert.equal(keyMastery(stats, 'd'), 'practice');
+  assert.equal(keyMastery(stats, 'r'), 'weak');
+  assert.equal(keyMastery(stats, 'j'), 'none');
+  assert.equal(keyMastery(stats, 'q'), 'none');
+});
+test('fingerName / playSummary', () => {
+  assert.equal(fingerName('r'), 'ひだりて・ひとさしゆび');
+  assert.equal(fingerName(';'), 'みぎて・こゆび');
+  assert.deepEqual(playSummary({ progress: { 1: { stars: 3, bestCombo: 20, bestCpm: 0 }, 2: { stars: 2, bestCombo: 5, bestCpm: 40 }, 3: { bestCombo: 30 } } }),
+    { cleared: 2, stars: 5, bestCombo: 30, bestCpm: 40 });
+  assert.deepEqual(playSummary({}), { cleared: 0, stars: 0, bestCombo: 0, bestCpm: 0 });
+});

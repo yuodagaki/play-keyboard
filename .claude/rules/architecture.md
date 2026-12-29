@@ -26,9 +26,15 @@ src/
 │   ├── utils/
 │   │   ├── romaji.js       # toRomaji() 変換ロジック
 │   │   ├── save.js         # 複数セーブスロット管理（→ save-system.md 参照）
-│   │   └── equipment.js    # 装備の いろちがい（baseItemId / tint）
+│   │   ├── equipment.js    # 装備の いろちがい（baseItemId / tint）
+│   │   ├── reward.js       # コイン報酬・ほしの きじゅん
+│   │   ├── price.js        # お店の値段（エンドレスの おいわいセール）
+│   │   ├── weakKeys.js     # にがてなキーの 記録・判定
+│   │   ├── keyMastery.js   # きろく画面の キーの うでまえ
+│   │   └── speed.js        # フェーズA の はやさメーター
 │   ├── data/
-│   │   └── loader.js       # JSON fetch & キャッシュ（STAGES, WORLDS, ITEMS）
+│   │   ├── loader.js       # JSON fetch & キャッシュ（STAGES, WORLDS, ITEMS）
+│   │   └── fingers.js      # 指の色・キーの たんとう（React なしで 読める）
 │   ├── components/
 │   │   ├── StickFigure.js  # 棒人間 SVG コンポーネント
 │   │   ├── EnemySVG.js     # 敵キャラ SVG コンポーネント
@@ -39,7 +45,8 @@ src/
 │       ├── WorldMapScreen.js   # ワールドマップ
 │       ├── BattleScreen.js     # バトル（メインゲームプレイ）
 │       ├── StageClearScreen.js # ステージクリア結果
-│       └── ShopScreen.js       # ショップ
+│       ├── ShopScreen.js       # ショップ
+│       └── RecordScreen.js     # じぶんの きろく（キーの うでまえ・にがてなキー）
 └── data/
     ├── stages.json     # ステージ定義（id, world, words, enemyType, etc.）
     ├── worlds.json     # ワールド定義（id, name, bg, stages[]）

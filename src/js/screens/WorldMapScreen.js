@@ -150,7 +150,7 @@ function StagePopup({ stage, world, words, slot, onChallenge, onClose }) {
   `;
 }
 
-export function WorldMapScreen({ slot, onSelectStage, onOpenShop, onOpenEndless, onFiveWords, notice, tutorialStep, onTutorialNext }) {
+export function WorldMapScreen({ slot, onSelectStage, onOpenShop, onOpenRecord, onOpenEndless, onFiveWords, notice, tutorialStep, onTutorialNext }) {
   const [worlds, setWorlds] = useState([]);
   const [words, setWords] = useState(null);
   const [stages, setStages] = useState([]);
@@ -176,10 +176,11 @@ export function WorldMapScreen({ slot, onSelectStage, onOpenShop, onOpenEndless,
         return;
       }
       if (key === 's' || key === 'S') { onOpenShop(); return; }
+      if (key === 'k' || key === 'K') { onOpenRecord(); return; }
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [selectedStage, onOpenShop]);
+  }, [selectedStage, onOpenShop, onOpenRecord]);
 
   const endlessUnlocked = slot.ownedSpecials?.includes('endless');
 
@@ -231,9 +232,14 @@ export function WorldMapScreen({ slot, onSelectStage, onOpenShop, onOpenEndless,
 
       <!-- ワールド一覧 -->
       <div class="worldmap-body">
-        ${nextWorld && html`<button class="stage-action stage-action--challenge" onClick=${() => handleStageClick(nextStage, nextWorld)}>
-          <${PixelText}>${'つづきから　ステージ ' + nextStage.id}<//>
-        </button>`}
+        <div class="worldmap-top-actions">
+          ${nextWorld && html`<button class="stage-action stage-action--challenge" onClick=${() => handleStageClick(nextStage, nextWorld)}>
+            <${PixelText}>${'つづきから　ステージ ' + nextStage.id}<//>
+          </button>`}
+          <button class="stage-action" onClick=${onOpenRecord}>
+            <${PixelText}>じぶんの きろく<//> <span class="kbd">K</span>
+          </button>
+        </div>
         ${worlds.map(world => html`
           <${WorldSection}
             key=${world.id}

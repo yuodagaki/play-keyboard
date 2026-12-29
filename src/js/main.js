@@ -17,6 +17,7 @@ import { StageClearScreen }       from './screens/StageClearScreen.js';
 import { ShopScreen }             from './screens/ShopScreen.js';
 import { EndlessScreen }          from './screens/EndlessScreen.js';
 import { EndlessGameOverScreen }  from './screens/EndlessGameOverScreen.js';
+import { RecordScreen }           from './screens/RecordScreen.js';
 
 function useViewportScale() {
   const calc = () => Math.min(window.innerWidth / 1280, window.innerHeight / 720);
@@ -264,12 +265,16 @@ function App() {
           onSelectStage=${handleSelectStage}
           onFiveWords=${() => setScreen('fivewords')}
           onOpenShop=${handleOpenShop}
+          onOpenRecord=${() => setScreen('record')}
           onOpenEndless=${handleOpenEndless}
           notice=${mapNotice}
           tutorialStep=${tutorialStep}
           onTutorialNext=${handleTutorialNext}
         />
       `;
+    }
+    if (screen === 'record' && slot) {
+      return html`<${RecordScreen} slot=${slot} onClose=${() => setScreen('worldmap')} />`;
     }
     if (screen === 'battle' && slot && selectedStageId) {
       return html`

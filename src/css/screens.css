@@ -1792,37 +1792,38 @@
 .record-body {
   flex: 1;
   overflow-y: auto;
-  padding: 16px 40px 24px;
+  padding: 12px 40px 16px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 .record-section {
   background: white;
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-card);
-  padding: 14px 28px 18px;
+  padding: 10px 28px 12px;
 }
-.record-section__title { margin: 0 0 10px; font-size: 22px; font-weight: 900; color: var(--color-text); }
+.record-section__title { margin: 0 0 6px; font-size: 22px; font-weight: 900; color: var(--color-text); }
 
 .record-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .record-stat { text-align: center; color: var(--color-text); }
-.record-stat__icon { font-size: 30px; line-height: 1.2; }
+.record-stat__icon { font-size: 26px; line-height: 1.2; }
 .record-stat__icon .pixel-icon { width: 34px; height: 34px; }
-.record-stat__value { font-size: 40px; font-weight: 900; line-height: 1.1; }
+.record-stat__value { font-size: 34px; font-weight: 900; line-height: 1.1; }
 .record-stat__value small { font-size: 18px; color: var(--color-muted); }
 .record-stat__label { font-size: 16px; font-weight: 700; color: var(--color-muted); }
 
 .record-weak { display: flex; gap: 16px; }
 .record-weak--none { font-size: 20px; font-weight: 700; color: var(--color-muted); }
 .record-weak__card {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
   display: grid;
   grid-template-columns: auto 1fr;
   grid-template-rows: auto auto;
   column-gap: 14px;
   align-items: center;
-  padding: 10px 16px;
+  padding: 6px 14px;
   border: 3px solid var(--color-error);
   border-radius: var(--radius-lg);
 }
@@ -1843,13 +1844,13 @@
 .record-weak__finger { font-size: 20px; font-weight: 900; color: var(--color-text); }
 .record-weak__count { font-size: 16px; font-weight: 700; color: var(--color-muted); }
 
-.record-keymap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.record-keymap { display: flex; flex-direction: column; align-items: center; gap: 5px; }
 .record-keymap__row { display: flex; gap: 6px; }
 .record-keymap__row--1 { margin-left: 22px; }
 .record-keymap__row--2 { margin-left: 44px; }
 .record-key {
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1862,6 +1863,8 @@
 .record-key--practice { background: var(--color-primary); color: var(--color-text); }
 .record-key--weak { background: var(--color-error); color: white; }
 .record-key--none { background: var(--finger-inactive); color: var(--color-muted); }
-.record-legend { display: flex; gap: 20px; margin-top: 8px; font-size: 16px; font-weight: 700; color: var(--color-text); }
+.record-legend { display: flex; gap: 20px; margin-top: 4px; font-size: 16px; font-weight: 700; color: var(--color-text); }
 .record-legend__item { display: flex; align-items: center; gap: 6px; }
 .record-legend__swatch { display: inline-block; width: 18px; height: 18px; border-radius: 4px; }
+.record-weak__nb { display: inline-block; }
+.worldmap-top-actions { display: flex; gap: 16px; align-items: center; }
