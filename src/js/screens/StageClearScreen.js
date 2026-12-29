@@ -14,6 +14,7 @@ import { playSound } from '../utils/sound.js';
 import { STAR_MULTIPLIER, STAR_RULES, nextStarHint } from '../utils/reward.js';
 import { itemArt } from '../utils/equipment.js';
 import { weakKeys, keyLabel } from '../utils/weakKeys.js';
+import { speedMeter } from '../utils/speed.js';
 
 function rewardLines(reward, stars) {
   return [
@@ -188,6 +189,11 @@ export function StageClearScreen({ result, slot, onOpenShop, onNext, onWorldMap,
             <div><${PixelText}>うてたよ！<//></div>
             <div><${PixelText}>${rankInfo.rank + ' ' + rankInfo.label}<//></div>
             ${isNewCpmRecord && html`<div><${PixelText} color="#885225">じこベスト！<//></div>`}
+          </div>`}
+          ${!rankInfo && result.speedLevel > 0 && html`<div class="result-card">
+            <div><${PixelText}>はやさ<//></div>
+            <div class="result-speed" aria-label=${'はやさ ' + result.speedLevel + ' / 5'}>${speedMeter(result.speedLevel)}</div>
+            <div><${PixelText}>まずは せいかくに うとう！<//></div>
           </div>`}
         </div>
         ${wish && html`<div class="result-wish">

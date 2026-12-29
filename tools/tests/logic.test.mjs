@@ -62,3 +62,12 @@ test('keyLabel', () => {
   assert.equal(keyLabel('r'), 'R');
   assert.equal(keyLabel('-'), 'ー');
 });
+
+import { speedLevel, speedMeter } from '../../src/js/utils/speed.js';
+test('speedLevel / speedMeter: フェーズA の はやさメーター', () => {
+  assert.equal(speedLevel(null), 0);
+  assert.equal(speedLevel(10), 1);
+  assert.equal(speedLevel(20), 2);
+  assert.equal(speedLevel(60), 5);
+  assert.equal(speedMeter(2), '⚡⚡・・・');
+});

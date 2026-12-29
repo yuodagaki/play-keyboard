@@ -16,6 +16,7 @@ import { stageQuestionPool } from '../data/stageQuestions.js';
 import { getStage, getWords } from '../data/loader.js';
 import { playSound, playCombo, startBgm, stopBgm } from '../utils/sound.js';
 import { countKey, weakKeys, wordsWithKeys, WEAK_KEY_QUESTION_RATE } from '../utils/weakKeys.js';
+import { speedLevel, speedMeter } from '../utils/speed.js';
 import { calcStars, calcStageReward, dailyKeysLeft, keyCoinValue, isComboMilestone, nextComboMilestone, comboLevel, comboLabel, comboBonus } from '../utils/reward.js';
 
 const ENEMY_NAMES = {
@@ -226,10 +227,8 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
           playCombo(comboLevel(newCombo));
         }
 
-        if (stage.phase !== 'A') {
-          if (battleStartRef.current === null) battleStartRef.current = Date.now();
-          setCpm(calcCpm(newCK, battleStartRef.current));
-        }
+        if (battleStartRef.current === null) battleStartRef.current = Date.now();
+        setCpm(calcCpm(newCK, battleStartRef.current));
 
         if (newTyped.length === nextGuide.length) {
           // 完了状態を一時表示してから遷移（複数文字のみ遅延）
@@ -276,12 +275,14 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
                   setDone(true);
                   const finalAcc = Math.round(newCK / newTK * 100);
                   const stars = calcStars(finalAcc, maxComboRef.current);
-                  const finalCpm = calcCpm(newCK, battleStartRef.current) ?? 0;
+                  const measuredCpm = calcCpm(newCK, battleStartRef.current) ?? 0;
+                  // フェーズA は CPM を きろく・ボーナスに つかわない（はやさメーターだけ）
+                  const finalCpm = stage.phase === 'A' ? 0 : measuredCpm;
                   const reward = calcStageReward({
                     stage, stars, keyCoins: wholeCoins(keyCoinRef.current), comboCoins: comboCoinRef.current,
                     armor: slot.armor, previous: slot.progress?.[stageId], cpm: finalCpm,
                   });
-                  onClear({ stageId, stars, reward, dailyKeys: dailyUsedRef.current, accuracy: finalAcc, cpm: finalCpm, misses: newTK - newCK, maxCombo: maxComboRef.current, keyStats: keyStatsRef.current });
+                  onClear({ stageId, stars, reward, dailyKeys: dailyUsedRef.current, accuracy: finalAcc, cpm: finalCpm, misses: newTK - newCK, maxCombo: maxComboRef.current, keyStats: keyStatsRef.current, speedLevel: stage.phase === 'A' ? speedLevel(measuredCpm) : 0 });
                 } else {
                   setEnemyIdx(nextIdx);
                   setQuestion(pickQuestion(stage, words, practiceQueue.current, weakRef.current));
@@ -360,9 +361,13 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
         <span class=${'battle-status__accuracy--' + accClass}>
           せいかく: ${accuracy}%
         </span>
-        ${showCpm && html`
+        ${showCpm ? html`
           <span class="battle-status__cpm">
             ⚡ ${cpm !== null ? cpm : '--'}
+          </span>
+        ` : html`
+          <span class="battle-status__speed" aria-label=${'はやさ ' + speedLevel(cpm) + ' / 5'}>
+            はやさ ${cpm !== null ? speedMeter(speedLevel(cpm)) : '--'}
           </span>
         `}
         ${dailyLeft > 0 && html`<span class="battle-status__daily">きょうの コイン2ばい あと ${dailyLeft}もじ</span>`}

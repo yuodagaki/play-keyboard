@@ -1722,3 +1722,9 @@
   border-radius: 50%;
   background: var(--color-error);
 }
+.battle-status__speed {
+  font-weight: 700;
+  color: var(--color-secondary-dark);
+  letter-spacing: 2px;
+}
+.result-speed { font-size: 32px; letter-spacing: 4px; }
