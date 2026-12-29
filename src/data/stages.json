@@ -143,8 +143,8 @@
       "お"
     ],
     "enemyType": "slime",
-    "enemyCount": 5,
-    "enemyMaxHP": 3,
+    "enemyCount": 8,
+    "enemyMaxHP": 6,
     "coinReward": 10,
     "coinPerKey": 0.7
   },
@@ -160,8 +160,8 @@
       "こ"
     ],
     "enemyType": "slime",
-    "enemyCount": 5,
-    "enemyMaxHP": 3,
+    "enemyCount": 8,
+    "enemyMaxHP": 5,
     "coinReward": 10,
     "coinPerKey": 0.7
   },
@@ -177,8 +177,8 @@
       "そ"
     ],
     "enemyType": "mushroom",
-    "enemyCount": 5,
-    "enemyMaxHP": 4,
+    "enemyCount": 8,
+    "enemyMaxHP": 5,
     "coinReward": 10,
     "coinPerKey": 0.7
   },
@@ -194,8 +194,8 @@
       "と"
     ],
     "enemyType": "mushroom",
-    "enemyCount": 5,
-    "enemyMaxHP": 4,
+    "enemyCount": 8,
+    "enemyMaxHP": 5,
     "coinReward": 10,
     "practiceWords": [
       "ち"
@@ -601,7 +601,7 @@
     "wordDifficulty": "hard",
     "wordLength": 4,
     "enemyType": "golem",
-    "enemyCount": 8,
+    "enemyCount": 7,
     "enemyMaxHP": 14,
     "coinReward": 45,
     "coinPerKey": 0.9
@@ -613,7 +613,7 @@
     "wordDifficulty": "easy",
     "wordLength": 5,
     "enemyType": "golem",
-    "enemyCount": 8,
+    "enemyCount": 7,
     "enemyMaxHP": 10,
     "coinReward": 100,
     "practiceWords": [
@@ -769,7 +769,7 @@
     "phase": "G",
     "wordDifficulty": "normal",
     "enemyType": "skeleton",
-    "enemyCount": 9,
+    "enemyCount": 8,
     "enemyMaxHP": 20,
     "coinReward": 130,
     "practiceWords": [
@@ -799,7 +799,7 @@
     "phase": "G",
     "wordDifficulty": "hard",
     "enemyType": "golem",
-    "enemyCount": 9,
+    "enemyCount": 8,
     "enemyMaxHP": 20,
     "coinReward": 140,
     "practiceWords": [
