@@ -4,6 +4,12 @@ import { useState, useEffect, useRef } from 'https://esm.sh/react';
 import { getItems } from '../data/loader.js';
 import { playSound, startBgm, stopBgm } from '../utils/sound.js';
 import { baseItemId, itemArt } from '../utils/equipment.js';
+import { isOnSale, itemPrice } from '../utils/price.js';
+
+// エンドレスの おいわいセール（ステージ56 クリアのあと はじめて 来たとき）
+const SALE_SPEECH = 'ぜんぶの ステージ クリア、おめでとう！ 56こ ぜんぶ のりこえた きみなら、おわりなき みちでも まいごに ならないね。おいわいに とくべつ やすく するよ！';
+// クリア前に たりないのに おしたとき（たかく うりつけつつ、セールを におわせる）
+const PRICEY_SPEECH = 'これは めったに ない みちだから たかいよ〜。でも ぜんぶの ステージを クリアした ゆうしゃには…ないしょ！';
 
 function ItemRow({ item, onTry, owned, equipped, coins, canAfford, wished, onWish, onShortfall, onBuy, onEquip, tryLabel = 'ためしぶり' }) {
   const isEquipped = equipped === item.id;
@@ -39,12 +45,13 @@ function ItemRow({ item, onTry, owned, equipped, coins, canAfford, wished, onWis
   `;
 }
 
-export function ShopScreen({ slot, onWish, onBuy, onEquip, onBuySpecial, onClose }) {
+export function ShopScreen({ slot, onWish, onBuy, onEquip, onBuySpecial, onSaleAnnounced, onClose }) {
   const [items, setItems] = useState(null);
   const [previewWeapon, setPreviewWeapon] = useState(slot.weapon);
   const [previewArmor, setPreviewArmor] = useState(slot.armor);
   const [reaction, react] = useKnightReaction();
   const [foxMessage, setFoxMessage] = useState('');
+  const [longSpeech, setLongSpeech] = useState(false);
   const speechTimer = useRef(null);
   const [toast, setToast] = useState(null);
 
@@ -68,11 +75,22 @@ export function ShopScreen({ slot, onWish, onBuy, onEquip, onBuySpecial, onClose
     return () => window.removeEventListener('keydown', handler);
   }, [onClose]);
 
-  const say = (message) => {
+  const say = (message, ms = 2400) => {
     clearTimeout(speechTimer.current);
     setFoxMessage(message);
-    speechTimer.current = setTimeout(() => setFoxMessage(''), 2400);
+    setLongSpeech(message.length > 20);
+    speechTimer.current = setTimeout(() => setFoxMessage(''), ms);
   };
+
+  // ステージ56 を クリアして はじめて 来たら、きつねが セールを 知らせる
+  useEffect(() => {
+    if (!items || slot.saleAnnounced) return;
+    const sale = items.specials?.find(item => isOnSale(item, slot) && !slot.ownedSpecials?.includes(item.id));
+    if (!sale) return;
+    playSound('stageClear');
+    say(SALE_SPEECH, 9000);
+    onSaleAnnounced?.();
+  }, [items]);
 
   const showShortfall = () => say('おかねがたりないよー');
 
@@ -118,7 +136,8 @@ export function ShopScreen({ slot, onWish, onBuy, onEquip, onBuySpecial, onClose
         <div class="shop-preview">
           <div class="shop-counter">
             <img src="art/shop/merchant.png" alt="きつねの店主" />
-            <span role="status" class="shop-counter__speech">${foxMessage}</span>
+            <span role="status" class=${'shop-counter__speech' + (longSpeech ? ' shop-counter__speech--long' : '')}
+              onClick=${() => setFoxMessage('')}>${foxMessage}</span>
           </div>
           <div class="shop-preview__label">ゆうしゃのすがた</div>
           <div key=${reaction.id} class=${'shop-swing shop-swing--' + baseItemId(previewWeapon) + (reaction.pose === 'attack' ? ' swinging' : '')}>
@@ -175,24 +194,35 @@ export function ShopScreen({ slot, onWish, onBuy, onEquip, onBuySpecial, onClose
               <div class="shop-items__section-title" style=${{ marginTop:'24px' }}>とくべつ</div>
               ${items.specials.map(item => {
                 const owned = slot.ownedSpecials?.includes(item.id);
+                const price = itemPrice(item, slot);
+                const sale = isOnSale(item, slot);
+                const canAfford = slot.coins >= price;
                 return html`
                   <div key=${item.id} class=${'shop-item' + (owned ? ' shop-item--equipped' : '')}>
                     <div class="shop-display"><img src="art/shop/endless.png" alt="" /></div>
                     <div class="shop-item__info">
                       <div class="shop-item__name">${item.name}</div>
                       <div class="shop-item__desc">${item.desc}</div>
+                      ${!owned && (sale
+                        ? html`<div class="shop-item__sale">おいわい セール！</div>`
+                        : item.saleCost && html`<div class="shop-item__list-price">ていか</div>`)}
+                      ${!owned && !canAfford && html`<div class="coin-gap">あと ${price - slot.coins} まい</div>`}
                     </div>
                     ${owned ? html`
                       <div class="shop-item__badge-equipped">かいほうずみ</div>
                     ` : html`
                       <button
-                        class=${'shop-item__btn-buy shop-item__btn-buy--' + (slot.coins >= item.cost ? 'available' : 'disabled')}
-                        onClick=${slot.coins >= item.cost ? () => {
+                        class=${'shop-item__btn-buy shop-item__btn-buy--' + (canAfford ? 'available' : 'disabled')}
+                        aria-label=${sale ? item.cost + 'コインが ' + price + 'コインに' : undefined}
+                        onClick=${canAfford ? () => {
+                          playSound('uiClick');
                           onBuySpecial(item);
                           showToast(`${item.name} をかった！`);
-                        } : undefined}
+                          if (sale) say('まいど！ たのしんでおいで！');
+                        } : () => say(item.saleCost && !sale ? PRICEY_SPEECH : 'おかねがたりないよー', item.saleCost && !sale ? 5000 : 2400)}
                       >
-                        <img class="pixel-icon" src="art/shop/coin.png" alt="コイン" /> ${item.cost}
+                        <img class="pixel-icon" src="art/shop/coin.png" alt="コイン" />
+                        ${sale && html`<s class="shop-item__old-price">${item.cost}</s>`} ${price}
                       </button>
                     `}
                   </div>

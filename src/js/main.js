@@ -6,6 +6,7 @@ import { createRoot } from 'https://esm.sh/react-dom/client';
 import { saveSlot } from './utils/save.js';
 import { todayKey, dailyKeysUsed } from './utils/reward.js';
 import { mergeKeyStats } from './utils/weakKeys.js';
+import { itemPrice } from './utils/price.js';
 import { preloadAll } from './data/loader.js';
 import { isMuted, toggleMute } from './utils/sound.js';
 
@@ -214,9 +215,16 @@ function App() {
   const handleBuySpecial = (item) => {
     const newSlot = {
       ...slot,
-      coins: slot.coins - item.cost,
+      coins: slot.coins - itemPrice(item, slot),
       ownedSpecials: [...(slot.ownedSpecials ?? []), item.id],
     };
+    setSlot(newSlot);
+    saveSlot(newSlot);
+  };
+
+  // おいわいセールの セリフを 見た（2回めからは 言わない）
+  const handleSaleAnnounced = () => {
+    const newSlot = { ...slot, saleAnnounced: true };
     setSlot(newSlot);
     saveSlot(newSlot);
   };
@@ -295,6 +303,7 @@ function App() {
           onBuy=${handleBuy}
           onEquip=${handleEquip}
           onBuySpecial=${handleBuySpecial}
+          onSaleAnnounced=${handleSaleAnnounced}
           onClose=${handleShopClose}
         />
       `;

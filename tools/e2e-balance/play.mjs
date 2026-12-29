@@ -24,6 +24,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { itemPrice } from '../../src/js/utils/price.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.resolve(HERE, '../../src');
@@ -245,6 +246,7 @@ async function main() {
     const owned = new Set([...(slot.ownedWeapons ?? []), ...(slot.ownedArmors ?? []), ...(slot.ownedSpecials ?? [])]);
     return [...allItems, ...specials]
       .filter(i => !owned.has(i.id) && (!i.unlockAfter || owned.has(i.unlockAfter)))
+      .map(i => ({ ...i, cost: itemPrice(i, slot) }))   // エンドレスは ステージ56 クリアで 値下げ
       .sort((a, b) => order(a) - order(b) || a.cost - b.cost)[0] ?? null;
   };
   const sessions = [];       // エンドレスの1回ごとの記録
