@@ -1899,3 +1899,6 @@
 
 /* にがてだった キーの 卒業 */
 .result-learned { margin: 4px 0; animation: slide-up 0.3s ease-out; }
+
+/* 打ちながら 読む 吹き出しは 画面を 暗くしない */
+.tutorial-overlay.tutorial-overlay--live { background: none; pointer-events: none; }

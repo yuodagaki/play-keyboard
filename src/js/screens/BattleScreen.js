@@ -53,6 +53,8 @@ const wordEffects = {
   みずをくもう: 'water',
 };
 
+const TUTORIAL_KEYS = 3;
+
 function pickQuestion(stage, words, practiceQueue, weak = []) {
   if (practiceQueue.length) return createRomajiQuestion(practiceQueue.shift());
   const pool = stageQuestionPool(stage, words);
@@ -64,7 +66,7 @@ function pickQuestion(stage, words, practiceQueue, weak = []) {
   return createRomajiQuestion(word);
 }
 
-export function BattleScreen({ stageId, slot, onClear, onBack, onGuideLevel, tutorialStep, onTutorialNext }) {
+export function BattleScreen({ stageId, slot, onClear, onBack, onGuideLevel, tutorial, onTutorialDone }) {
   const [stage, setStage] = useState(null);
   const [words, setWords] = useState(null);
   const [enemies, setEnemies] = useState([]);
@@ -189,7 +191,7 @@ export function BattleScreen({ stageId, slot, onClear, onBack, onGuideLevel, tut
   // Esc でやめる: 敵が倒れるアニメーション中なども効くよう、打鍵ハンドラとは別に常に待ち受ける
   useEffect(() => {
     const handler = (e) => {
-      if (e.key === 'Escape' && !(tutorialStep > 0)) handleQuit();
+      if (e.key === 'Escape') handleQuit();
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
@@ -197,7 +199,7 @@ export function BattleScreen({ stageId, slot, onClear, onBack, onGuideLevel, tut
 
   // 打鍵（受けつけは useTypingInput。ここは いつも 新しい 画面の 値を 見る）
   const input = useTypingInput((key) => {
-      if (!stage || !question || fallingEnemy || done || enemies.length === 0 || tutorialStep > 0) return;
+      if (!stage || !question || fallingEnemy || done || enemies.length === 0) return;
       // ホームに 指を もどす。せいせきには 数えない
       if (homeLeft.length) {
         if (homeLeft.includes(key)) {
@@ -224,6 +226,8 @@ export function BattleScreen({ stageId, slot, onClear, onBack, onGuideLevel, tut
         const newCK = correctKeys + 1;
         const newTK = totalKeys + 1;
         setCorrectKeys(newCK);
+        // はじめての バトル: 光るキーを 3回 打てたら チュートリアル おわり
+        if (tutorial && newCK >= TUTORIAL_KEYS) onTutorialDone?.();
         setTotalKeys(newTK);
         setAccuracy(Math.round(newCK / newTK * 100));
 
@@ -497,9 +501,11 @@ export function BattleScreen({ stageId, slot, onClear, onBack, onGuideLevel, tut
         peek=${peek}
       />
 
-      <!-- チュートリアル（ステップ3-4はバトル画面） -->
-      ${(tutorialStep === 3 || tutorialStep === 4) && html`
-        <${TutorialOverlay} step=${tutorialStep} onNext=${onTutorialNext} />
+      <!-- チュートリアル（打ちながら 読める。打つと すすむ） -->
+      ${tutorial && html`
+        <${TutorialOverlay} target=".hands-area" arrow="bottom"
+          bubbleStyle=${{ top: '56px', left: '50%', transform: 'translateX(-50%)' }}
+          text=${homeLeft.length ? 'ひとさしゆびを F と J に おいて、おしてみよう！' : 'ひかっている ゆびで、ひかっている キーを おそう！'} />
       `}
     </div>
   `;

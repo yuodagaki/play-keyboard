@@ -150,7 +150,7 @@ function StagePopup({ stage, world, words, slot, onChallenge, onClose }) {
   `;
 }
 
-export function WorldMapScreen({ slot, onSelectStage, onOpenShop, onOpenRecord, onOpenEndless, onFiveWords, notice, tutorialStep, onTutorialNext }) {
+export function WorldMapScreen({ slot, onSelectStage, onOpenShop, onOpenRecord, onOpenEndless, onFiveWords, notice, tutorial }) {
   const [worlds, setWorlds] = useState([]);
   const [words, setWords] = useState(null);
   const [stages, setStages] = useState([]);
@@ -281,8 +281,10 @@ export function WorldMapScreen({ slot, onSelectStage, onOpenShop, onOpenRecord, 
       ${notice && html`<div class="map-toast" role="status"><img class="pixel-icon" src="art/shop/coin.png" alt="" /> ${notice}</div>`}
 
       <!-- チュートリアル（ステップ1-2はワールドマップ） -->
-      ${(tutorialStep === 1 || tutorialStep === 2) && html`
-        <${TutorialOverlay} step=${tutorialStep} onNext=${onTutorialNext} />
+      ${tutorial && html`
+        <${TutorialOverlay} text="エンターキーを おしてね！ぼうけんに しゅっぱつ！" target=".stage-node"
+          bubbleStyle=${{ top: '410px', left: '40px' }} arrow="top" btn="しゅっぱつ！"
+          onNext=${() => onSelectStage(slot.maxUnlocked)} />
       `}
     </div>
   `;

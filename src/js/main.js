@@ -52,9 +52,7 @@ function App() {
   const [selectedStageId, setSelectedStageId] = useState(null);
   const [clearResult, setClearResult] = useState(null);
   const [endlessResult, setEndlessResult] = useState(null);
-  const [tutorialStep, setTutorialStep] = useState(() =>
-    localStorage.getItem('kba-tutorial-done') ? 0 : 1
-  );
+  const [tutorial, setTutorial] = useState(() => !localStorage.getItem('kba-tutorial-done'));
 
   // Preload JSON data on mount
   useEffect(() => { preloadAll(); }, []);
@@ -243,15 +241,9 @@ function App() {
 
   const handleShopClose = () => setScreen('worldmap');
 
-  const handleTutorialNext = () => {
-    setTutorialStep(prev => {
-      const next = prev + 1;
-      if (next > 4) {
-        localStorage.setItem('kba-tutorial-done', '1');
-        return 0;
-      }
-      return next;
-    });
+  const handleTutorialDone = () => {
+    localStorage.setItem('kba-tutorial-done', '1');
+    setTutorial(false);
   };
 
   // ─── レンダリング ─────────────────────────────────────────
@@ -280,8 +272,7 @@ function App() {
           onOpenRecord=${() => setScreen('record')}
           onOpenEndless=${handleOpenEndless}
           notice=${mapNotice}
-          tutorialStep=${tutorialStep}
-          onTutorialNext=${handleTutorialNext}
+          tutorial=${tutorial}
         />
       `;
     }
@@ -296,8 +287,8 @@ function App() {
           onClear=${handleBattleClear}
           onBack=${handleBattleQuit}
           onGuideLevel=${handleGuideLevel}
-          tutorialStep=${tutorialStep}
-          onTutorialNext=${handleTutorialNext}
+          tutorial=${tutorial}
+          onTutorialDone=${handleTutorialDone}
         />
       `;
     }
