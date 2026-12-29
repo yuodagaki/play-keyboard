@@ -90,6 +90,7 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
   const [heroDmgFloats, setHeroDmgFloats] = useState([]);
   const [flashError, setFlashError] = useState(false);
   const [wrongKey, setWrongKey] = useState(null); // ミスで おしたキー
+  const [peek, setPeek] = useState(false); // ミスの あと ガイドを ぜんぶ 見せる
   const [timerKey, setTimerKey] = useState(0);
   const [levelUpMsg, setLevelUpMsg] = useState('');
 
@@ -205,6 +206,7 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
 
       if (nextGuide !== null) {
         playSound('correct');
+        setPeek(false);
         const isDailyBonus = dailyUsedRef.current < dailyLeftRef.current;
         if (isDailyBonus) dailyUsedRef.current += 1;
         keyCoinRef.current += ENDLESS.COIN_PER_KEY * (isDailyBonus ? 2 : 1);
@@ -269,6 +271,7 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
         // Typo → enemy attacks (keep typed as-is, retry from wrong character)
         setFlashError(true);
         setWrongKey(key);
+        setPeek(true);
         setTimeout(() => setFlashError(false), 350);
 
         const dmg = Math.max(1, Math.ceil(enemyAtkVal * ENDLESS.MISS_DMG_RATE) - heroDef);
@@ -541,7 +544,8 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
 
       <!-- キーボードガイド -->
       <${KeyboardGuide} nextChar=${nextChar} availableKeys="" flashError=${flashError}
-        wrongKey=${wrongKey} />
+        wrongKey=${wrongKey}
+        peek=${peek} />
 
       <!-- ループバナー -->
       ${loopBanner && html`

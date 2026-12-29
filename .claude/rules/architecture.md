@@ -32,6 +32,7 @@ src/
 │   │   ├── weakKeys.js     # にがてなキーの 記録・判定
 │   │   ├── keyMastery.js   # きろく画面の キーの うでまえ
 │   │   └── speed.js        # フェーズA の はやさメーター
+│   │   ├── guide.js        # キーボードガイドの 3段階
 │   │   ├── inputMode.js    # かな入力・日本語入力の 判定
 │   │   ├── useTypingInput.js # 打鍵の 受けつけ（バトル・エンドレス・5もん 共通）
 │   ├── data/

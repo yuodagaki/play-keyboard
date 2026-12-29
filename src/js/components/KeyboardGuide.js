@@ -1,5 +1,6 @@
 import { html } from 'https://esm.sh/htm/react';
 import { useState } from 'https://esm.sh/react';
+import { GUIDE_LABELS, nextGuideLevel } from '../utils/guide.js';
 import { HandGuide, KEY_FINGER, FINGER_COLOR } from './HandGuide.js';
 
 const KB_ROWS = [
@@ -49,12 +50,17 @@ function keyShadow(key, nextChar, availKeys) {
 }
 
 // weakKeys: にがてなキー（小文字）。キーの右上に赤い印をつける
-// visible / onToggle を わたすと 外から かくす・みせるを 持てる（バトルの ガイドなしボーナス用）
-export function KeyboardGuide({ nextChar, availableKeys, flashError, wrongKey, weakKeys = [], visible: visibleProp, onToggle }) {
-  const [visibleState, setVisibleState] = useState(true);
-  const visible = visibleProp ?? visibleState;
-  const toggle = () => (onToggle ? onToggle(!visible) : setVisibleState(v => !v));
+// level / onLevel を わたすと 外から 段階を 持てる（バトルの ガイドなしボーナス用）
+// peek: ミスした あと、次に 正しく打つまで ぜんぶ 見せる
+export function KeyboardGuide({ nextChar, availableKeys, flashError, wrongKey, weakKeys = [], level: levelProp, onLevel, peek }) {
+  const [levelState, setLevelState] = useState('full');
+  const level = levelProp ?? levelState;
+  const cycle = () => (onLevel ?? setLevelState)(nextGuideLevel(level));
+  const shown = peek ? 'full' : level;
+  const visible = shown !== 'off';
   const upperNext = nextChar?.toUpperCase();
+  // 「ゆびだけ」は キーボードの 図で 次のキーを 光らせない
+  const litKey = shown === 'full' ? upperNext : undefined;
   const availKeys = new Set((availableKeys ?? '').toUpperCase().split(''));
   // フェーズA は まだ ならっていないキーに 印を出さない
   const weakSet = new Set(weakKeys.map(k => k.toUpperCase()).filter(k => !availKeys.size || availKeys.has(k)));
@@ -64,8 +70,8 @@ export function KeyboardGuide({ nextChar, availableKeys, flashError, wrongKey, w
 
   return html`
     <div class="keyboard-guide">
-      <button class="keyboard-guide__toggle" onClick=${toggle}>
-        ${visible ? 'かくす' : 'みせる'}
+      <button class="keyboard-guide__toggle" onClick=${cycle}>
+        ガイド: ${GUIDE_LABELS[level]}
       </button>
       ${visible && weakSet.size > 0 && html`<div class="keyboard-guide__weak-legend">れんしゅうちゅうの キー</div>`}
 
@@ -80,12 +86,12 @@ export function KeyboardGuide({ nextChar, availableKeys, flashError, wrongKey, w
           ${KB_ROWS.map((row, ri) => html`
             <div key=${ri} class="keyboard-row keyboard-row--${ri}">
               ${row.map(k => {
-                const isNext  = k === upperNext;
+                const isNext  = k === litKey;
                 const isAvail = availKeys.has(k);
                 const isHome  = HOME_KEYS.has(k);
-                const bg      = keyColor(k, upperNext, availKeys);
-                const color   = keyTextColor(k, upperNext, availKeys);
-                const shadow  = keyShadow(k, upperNext, availKeys);
+                const bg      = keyColor(k, litKey, availKeys);
+                const color   = keyTextColor(k, litKey, availKeys);
+                const shadow  = keyShadow(k, litKey, availKeys);
                 return html`
                   <div
                     key=${k}

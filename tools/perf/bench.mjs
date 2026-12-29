@@ -122,7 +122,9 @@ async function measure(browser, stageId, throttle, keys) {
   await page.evaluate(id => [...document.querySelectorAll('.stage-node__btn')].find(b => b.getAttribute('aria-label').startsWith(`ステージ ${id}`)).click(), stageId);
   await page.waitForTimeout(300);
   await page.keyboard.press('Enter');
-  await page.waitForSelector('.battle-question');
+  await page.waitForSelector('.battle-home');
+  await page.keyboard.press('f');
+  await page.keyboard.press('j');
   await page.waitForTimeout(800);
   await page.evaluate(probe);
 

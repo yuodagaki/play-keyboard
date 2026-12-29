@@ -532,6 +532,7 @@
   },
   {
     "id": 37,
+    "practiceWords": ["ー", "ー", "ー"],
     "world": 7,
     "phase": "D",
     "wordDifficulty": "normal",

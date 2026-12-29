@@ -12,6 +12,7 @@ import { EnemySVG } from '../components/EnemySVG.js';
 import { KeyboardGuide } from '../components/KeyboardGuide.js';
 import { TutorialOverlay } from '../components/TutorialOverlay.js';
 import { createRomajiQuestion, romajiGuide, romajiFinished } from '../utils/romaji.js';
+import { slotGuideLevel } from '../utils/guide.js';
 import { useTypingInput } from '../utils/useTypingInput.js';
 import { stageQuestionPool, NEW_KEY_RATE } from '../data/stageQuestions.js';
 import { getStage, getWords } from '../data/loader.js';
@@ -63,7 +64,7 @@ function pickQuestion(stage, words, practiceQueue, weak = []) {
   return createRomajiQuestion(word);
 }
 
-export function BattleScreen({ stageId, slot, onClear, onBack, onGuideToggle, tutorialStep, onTutorialNext }) {
+export function BattleScreen({ stageId, slot, onClear, onBack, onGuideLevel, tutorialStep, onTutorialNext }) {
   const [stage, setStage] = useState(null);
   const [words, setWords] = useState(null);
   const [enemies, setEnemies] = useState([]);
@@ -83,7 +84,8 @@ export function BattleScreen({ stageId, slot, onClear, onBack, onGuideToggle, tu
   const [reaction, reactKnight, settleKnight] = useKnightReaction();
   const [dmgFloats, setDmgFloats] = useState([]);
   const [done, setDone] = useState(false);
-  const [showHomeGuide, setShowHomeGuide] = useState(slot.maxUnlocked === 1);
+  // はじめに 押す ホームの キー。F と J を 両方 押すと はじまる
+  const [homeLeft, setHomeLeft] = useState(['f', 'j']);
   const [cpm, setCpm] = useState(null);
   const practiceQueue = useRef([]);
   const battleStartRef = useRef(null);
@@ -100,14 +102,13 @@ export function BattleScreen({ stageId, slot, onClear, onBack, onGuideToggle, tu
   const keyStatsRef = useRef({});
   const weakRef = useRef(weakKeys(slot.keyStats));
   // ガイドなしボーナス: さいごまで ガイドを 見ずに 打てたか
-  // ガイドの かくす・みせるは ファイルごとに 保存（slot.guideHidden）。つぎの バトルでも そのまま
-  const [guideVisible, setGuideVisible] = useState(!slot.guideHidden);
-  const guideVisibleRef = useRef(guideVisible);
+  // ガイドの 段階は ファイルごとに 保存（slot.guideLevel）。つぎの バトルでも そのまま
+  const [guideLevel, setGuideLevel] = useState(() => slotGuideLevel(slot));
+  const [peek, setPeek] = useState(false);
   const guideUsedRef = useRef(false);
-  const toggleGuide = (next) => {
-    onGuideToggle?.(!next);
-    guideVisibleRef.current = next;
-    setGuideVisible(next);
+  const changeGuide = (next) => {
+    onGuideLevel?.(next);
+    setGuideLevel(next);
   };
   // コンボ: 打鍵ハンドラが古い state を見ないよう ref で数え、表示用に state へ写す
   const comboRef = useRef(0);
@@ -165,6 +166,8 @@ export function BattleScreen({ stageId, slot, onClear, onBack, onGuideToggle, tu
     guideUsedRef.current = false;
     setQuestion(pickQuestion(stage, words, practiceQueue.current, weakRef.current));
     setTyped('');
+    setHomeLeft(['f', 'j']);
+    setPeek(false);
     setCorrectKeys(0);
     setTotalKeys(0);
     setAccuracy(100);
@@ -195,7 +198,14 @@ export function BattleScreen({ stageId, slot, onClear, onBack, onGuideToggle, tu
   // 打鍵（受けつけは useTypingInput。ここは いつも 新しい 画面の 値を 見る）
   const input = useTypingInput((key) => {
       if (!stage || !question || fallingEnemy || done || enemies.length === 0 || tutorialStep > 0) return;
-      if (showHomeGuide) { setShowHomeGuide(false); }
+      // ホームに 指を もどす。せいせきには 数えない
+      if (homeLeft.length) {
+        if (homeLeft.includes(key)) {
+          playSound('correct');
+          setHomeLeft(homeLeft.filter(k => k !== key));
+        }
+        return;
+      }
 
       // 単語完了後の遷移待機中は入力を無視
       if (typed.length >= guide.length) return;
@@ -208,7 +218,8 @@ export function BattleScreen({ stageId, slot, onClear, onBack, onGuideToggle, tu
       if (nextGuide !== null) {
         playSound('correct');
         countKey(keyStatsRef.current, key, true);
-        if (guideVisibleRef.current) guideUsedRef.current = true;
+        if (guideLevel !== 'off') guideUsedRef.current = true;
+        setPeek(false);
         settleKnight();
         const newCK = correctKeys + 1;
         const newTK = totalKeys + 1;
@@ -320,6 +331,7 @@ export function BattleScreen({ stageId, slot, onClear, onBack, onGuideToggle, tu
         setAccuracy(correctKeys === 0 ? 0 : Math.round(correctKeys / newTK * 100));
         setFlashError(true);
         setWrongKey(key);
+        setPeek(true);
         setMissPulse(true);
         reactKnight('sad');
         // ミスでコンボは 0 にもどる。区切りまで届いていたら、その回のさいこうを見せてほめる
@@ -347,7 +359,7 @@ export function BattleScreen({ stageId, slot, onClear, onBack, onGuideToggle, tu
   const accClass = accuracy >= 90 ? 'good' : accuracy >= 70 ? 'ok' : 'bad';
   const isPhaseA = stage.phase === 'A';
   const showCpm = !isPhaseA;
-  const nextChar = guide[typed.length]?.toUpperCase() ?? '';
+  const nextChar = (homeLeft[0] ?? guide[typed.length])?.toUpperCase() ?? '';
   const forest = stage.world === 1;
   const cave = stage.world === 2;
   const island = stage.world === 3;
@@ -449,7 +461,16 @@ export function BattleScreen({ stageId, slot, onClear, onBack, onGuideToggle, tu
 
       <!-- 出題エリア -->
       <div class=${'battle-question' + (missPulse ? ' battle-question--miss' : '')}>
-        ${isPhaseA ? html`
+        ${homeLeft.length ? html`
+          <div class="battle-home">
+            <div>ひとさしゆびを おいて おしてね</div>
+            <div class="battle-home__keys">
+              ${['f', 'j'].map(k => html`
+                <span key=${k} class=${'battle-home__key' + (homeLeft.includes(k) ? '' : ' battle-home__key--done')}>${k.toUpperCase()}</span>
+              `)}
+            </div>
+          </div>
+        ` : isPhaseA ? html`
           <div class="battle-question__alpha">${question.text.toUpperCase()}</div>
         ` : html`
           <div class="battle-question__hira">${question.text}</div>
@@ -462,13 +483,6 @@ export function BattleScreen({ stageId, slot, onClear, onBack, onGuideToggle, tu
             <div key=${i} class=${'enemy-dot' + (i < enemyIdx ? ' enemy-dot--done' : i === enemyIdx ? ' enemy-dot--current' : '')} />
           `)}
         </div>
-
-        <!-- ホームポジション初回ガイド -->
-        ${showHomeGuide && html`
-          <div class="home-pos-tooltip">
-            まず「F」と「J」に ひとさしゆびをおいてね！
-          </div>
-        `}
       </div>
 
       <!-- キーボードガイド -->
@@ -478,8 +492,9 @@ export function BattleScreen({ stageId, slot, onClear, onBack, onGuideToggle, tu
         flashError=${flashError}
         wrongKey=${wrongKey}
         weakKeys=${weakRef.current}
-        visible=${guideVisible}
-        onToggle=${toggleGuide}
+        level=${guideLevel}
+        onLevel=${changeGuide}
+        peek=${peek}
       />
 
       <!-- チュートリアル（ステップ3-4はバトル画面） -->

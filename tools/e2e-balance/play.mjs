@@ -133,6 +133,7 @@ function snapshot(page) {
       const cells = document.querySelectorAll('.battle-progress__cell').length;
       return {
         screen: 'battle', slot,
+        home: !!$('.battle-home'),
         stageId: stageText ? Number(stageText.trim().split(' ')[1]) : null,
         // フェーズA は 1文字の問題。打ち終わると 次の問題に変わるまで 同じ文字が出ている
         nextChar: alpha ?? next,
@@ -350,6 +351,8 @@ async function main() {
     }
 
     if (s.screen === 'battle') {
+      // ステージの はじめの ホームポジション
+      if (s.home) { await page.keyboard.press('f'); await page.keyboard.press('j'); await advance(300); continue; }
       if (s.loading || !s.nextChar) { await advance(50); continue; }
       if (!battle) {
         if (s.stageId !== target.id) throw new Error(`ステージ ${target.id} のはずが ${s.stageId}`);

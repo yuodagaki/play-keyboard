@@ -225,9 +225,9 @@ function App() {
   };
 
   // キーボードガイドを かくした・みせた（ファイルごとに おぼえる）
-  const handleGuideToggle = (hidden) => {
+  const handleGuideLevel = (guideLevel) => {
     setSlot(current => {
-      const newSlot = { ...current, guideHidden: hidden };
+      const newSlot = { ...current, guideLevel };
       saveSlot(newSlot);
       return newSlot;
     });
@@ -293,7 +293,7 @@ function App() {
           slot=${slot}
           onClear=${handleBattleClear}
           onBack=${handleBattleQuit}
-          onGuideToggle=${handleGuideToggle}
+          onGuideLevel=${handleGuideLevel}
           tutorialStep=${tutorialStep}
           onTutorialNext=${handleTutorialNext}
         />

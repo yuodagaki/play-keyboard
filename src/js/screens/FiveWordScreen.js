@@ -78,6 +78,6 @@ export function FiveWordScreen({ record, onFinish, onBack }) {
         <button class="pixel-button" onClick=${begin}>ちょうせんする</button>
       `}
     </div>
-    ${view && !result && html`<${KeyboardGuide} nextChar=${guide[view.typed.length]} flashError=${view.miss} wrongKey=${view.wrong} />`}
+    ${view && !result && html`<${KeyboardGuide} nextChar=${guide[view.typed.length]} flashError=${view.miss} peek=${view.miss} wrongKey=${view.wrong} />`}
   </div>`;
 }
