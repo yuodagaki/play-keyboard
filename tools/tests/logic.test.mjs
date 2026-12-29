@@ -1,6 +1,7 @@
 // 計算だけの関数のテスト。実行: node --test tools/tests/*.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createRomajiQuestion, romajiGuide, romajiFinished } from '../../src/js/utils/romaji.js';
 import { calcStars, nextStarHint, STAR_RULES } from '../../src/js/utils/reward.js';
 import { countKey, mergeKeyStats, weakKeys, wordsWithKeys, keyLabel } from '../../src/js/utils/weakKeys.js';
@@ -123,4 +124,15 @@ test('な行の まえの ん は nn が いる（n 1回だと「な」に な�
   const { tokens } = createRomajiQuestion('みんな');
   assert.equal(romajiGuide(tokens, ''), 'minnna');
   assert.equal(romajiGuide(tokens, 'mina'), null);
+});
+
+test('words.json: ことばの 長さ（小さい ゃゅょ は 前の 字と あわせて 1つ）', () => {
+  const words = JSON.parse(readFileSync(new URL('../../src/data/words.json', import.meta.url)));
+  for (const [size, levels] of Object.entries(words)) {
+    for (const word of Object.values(levels).flat()) {
+      const length = word.replace(/[ゃゅょぁぃぅぇぉ]/g, '').length;
+      if (size === '2' || size === '3' || size === '4') assert.equal(length, Number(size), word);
+      else assert.ok(length >= 5, word);
+    }
+  }
 });
