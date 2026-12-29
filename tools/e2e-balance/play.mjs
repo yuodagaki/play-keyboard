@@ -52,7 +52,7 @@ const DEFAULTS = {
 const CPM = { A: 20, B: 25, B2: 25, B3: 30, C: 30, D: 35, E: 40, F: 40, G: 45 };
 // reward-system.md の目安: 何周めの おわりに いくつ持っていたいか
 const TARGETS = [
-  { lap: 1, kind: 'orig', want: 8, total: 16, label: 'もとの装備の半分' },
+  { lap: 1, kind: 'orig', want: 10, total: 16, label: 'もとの装備の 10〜11こ' },
   { lap: 2, kind: 'orig', want: 16, total: 16, label: 'もとの装備ぜんぶ' },
   { lap: 3, kind: 'alt', want: 9, total: 18, label: 'いろちがいの半分' },
   { lap: 'endless', kind: 'alt', want: 18, total: 18, label: 'いろちがいぜんぶ（4周＋エンドレスのあと）' },
