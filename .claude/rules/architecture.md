@@ -32,6 +32,7 @@ src/
 │   │   ├── weakKeys.js     # にがてなキーの 記録・判定
 │   │   ├── keyMastery.js   # きろく画面の キーの うでまえ
 │   │   └── speed.js        # フェーズA の はやさメーター
+│   │   ├── inputMode.js    # かな入力・日本語入力の 判定
 │   ├── data/
 │   │   ├── loader.js       # JSON fetch & キャッシュ（STAGES, WORLDS, ITEMS）
 │   │   └── fingers.js      # 指の色・キーの たんとう（React なしで 読める）
@@ -40,6 +41,7 @@ src/
 │   │   ├── EnemySVG.js     # 敵キャラ SVG コンポーネント
 │   │   ├── Confetti.js     # 紙吹雪エフェクト
 │   │   └── KeyboardGuide.js # キーボードガイド表示
+│   │   ├── InputModeNotice.js # 英字入力でない ときの 案内
 │   └── screens/
 │       ├── TitleScreen.js      # タイトル・セーブスロット選択
 │       ├── WorldMapScreen.js   # ワールドマップ

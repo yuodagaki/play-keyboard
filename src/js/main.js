@@ -18,6 +18,7 @@ import { ShopScreen }             from './screens/ShopScreen.js';
 import { EndlessScreen }          from './screens/EndlessScreen.js';
 import { EndlessGameOverScreen }  from './screens/EndlessGameOverScreen.js';
 import { RecordScreen }           from './screens/RecordScreen.js';
+import { InputModeNotice }        from './components/InputModeNotice.js';
 
 function useViewportScale() {
   const calc = () => Math.min(window.innerWidth / 1280, window.innerHeight / 720);
@@ -351,6 +352,7 @@ function App() {
       transformOrigin: 'center center',
     }}>
       ${renderScreen()}
+      <${InputModeNotice} />
       <button
         class="pixel-button btn-mute"
         onClick=${handleToggleMute}

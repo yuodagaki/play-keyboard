@@ -1868,3 +1868,19 @@
 .record-legend__swatch { display: inline-block; width: 18px; height: 18px; border-radius: 4px; }
 .record-weak__nb { display: inline-block; }
 .worldmap-top-actions { display: flex; gap: 16px; align-items: center; }
+
+/* 入力モードの 案内 */
+.input-mode-notice {
+  position: absolute;
+  left: 50%;
+  top: 80px;
+  transform: translateX(-50%);
+  z-index: 50;
+  text-align: center;
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+.input-mode-notice__key { font-family: var(--font-mono); font-size: 64px; }
+.input-mode-notice__adult { font-size: 16px; font-weight: 700; color: var(--color-muted); }
