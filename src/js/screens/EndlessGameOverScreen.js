@@ -25,7 +25,7 @@ export function EndlessGameOverScreen({ result, slot, onRetry, onWorldMap }) {
   const stats = [
     ['とうたつループ', loop + ' ループ'],
     ['さいこうレベル', 'Lv.' + heroLevel],
-    ['たおした雑魚', sessionMobs + ' たい'],
+    ['たおした ザコ', sessionMobs + ' たい'],
     ['たおしたボス', sessionBosses + ' たい'],
   ];
   return html`
@@ -43,7 +43,7 @@ export function EndlessGameOverScreen({ result, slot, onRetry, onWorldMap }) {
           <div><img class="result-coin" src="art/shop/coin.png" alt="" /> <${PixelText}>${'コイン +' + reward.total}<//></div>
           ${coinLines.map(([label, value]) => html`<div key=${label}><${PixelText}>${label + ' +' + value}<//></div>`)}
         </div>`}
-        ${isBest && html`<p><img class="result-coin" src="art/ui/trophy.png" alt="" /> <${PixelText}>ベスト記録こうしん！<//></p>`}
+        ${isBest && html`<p><img class="result-coin" src="art/ui/trophy.png" alt="" /> <${PixelText}>じこベスト こうしん！<//></p>`}
         <div class="result-actions">
           <${ResultButton} label="ワールドマップへ" icon="back" shortcut="Esc" onClick=${onWorldMap} />
           <${ResultButton} label="もういちど！" shortcut="Enter" primary onClick=${onRetry} />

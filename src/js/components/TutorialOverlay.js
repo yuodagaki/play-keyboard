@@ -17,14 +17,14 @@ const STEPS = {
     btn: 'つぎへ →',
   },
   3: {
-    text: 'この色の指でキーをおしてね！キーボードの同じ色のキーをさがそう！',
+    text: 'この いろの ゆびで キーを おしてね！おなじ いろの キーを さがそう！',
     targetSelector: '.hands-area',
     bubbleStyle: { bottom: '256px', left: '50%', transform: 'translateX(-50%)' },
     arrow: 'bottom',
     btn: 'つぎへ →',
   },
   4: {
-    text: 'ここがホームポジション！人差し指を F と J の上においてね！',
+    text: 'ここがホームポジション！ひとさしゆびを F と J の上においてね！',
     targetSelector: '.hands-area',
     bubbleStyle: { bottom: '256px', left: '50%', transform: 'translateX(-50%)' },
     arrow: 'bottom',

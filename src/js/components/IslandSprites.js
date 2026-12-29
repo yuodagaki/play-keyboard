@@ -1,9 +1,9 @@
 import { html } from 'https://esm.sh/htm/react';
 
 export const islandNames = {
-  tanuki: '花がさタヌキ',
-  fox: 'つばき剣士キツネ',
-  pair: '横綱タヌキと剣豪キツネ',
+  tanuki: 'はながさタヌキ',
+  fox: 'つばきけんしキツネ',
+  pair: 'よこづなタヌキと けんごうキツネ',
 };
 
 export function islandEnemy(stageId, index, count) {

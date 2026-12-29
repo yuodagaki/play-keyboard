@@ -335,7 +335,7 @@ async function main() {
         const ok = await page.evaluate(id => {
           const btn = document.querySelector(`.stage-node__btn[aria-label^="ステージ ${id}"]`);
           const label = btn?.getAttribute('aria-label') ?? '';
-          if (!btn || btn.disabled || !(label === `ステージ ${id}` || label === `ステージ ${id} ボス戦`)) return false;
+          if (!btn || btn.disabled || !(label === `ステージ ${id}` || label === `ステージ ${id} ボスせん`)) return false;
           btn.click();
           return true;
         }, target.id);

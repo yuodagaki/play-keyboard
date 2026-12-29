@@ -6,7 +6,7 @@ export function ForestBoar({ boss, sleeping, entrance, flash, falling }) {
   const state = sleeping ? 'sleep' : falling ? 'fall' : flash ? 'hit' : 'idle';
   return html`
     <span class=${'boar boar--' + state + (boss ? ' boar--boss' : '')}
-      role="img" aria-label=${sleeping ? 'ねむっている大イノシシ' : boss ? '大イノシシ' : 'うりぼう'}>
+      role="img" aria-label=${sleeping ? 'ねむっている おおイノシシ' : boss ? 'おおイノシシ' : 'うりぼう'}>
       <span class="boar-body">
         <img src=${art(boss ? 'chief' : 'boar')} alt="" />
         ${sleeping && html`<i class="boar-eyelid" aria-hidden="true" />`}

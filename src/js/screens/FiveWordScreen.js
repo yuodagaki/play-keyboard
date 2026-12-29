@@ -62,7 +62,7 @@ export function FiveWordScreen({ record, onFinish, onBack }) {
       <h1><${PixelText} scale=${2}>おなじ5もんチャレンジ<//></h1>
       ${result ? html`
         ${result.perfect && html`<p><${PixelText} color="#875324">5もんぜんぶ ミスなし！<//></p>`}
-        <p>今回　${seconds(result.elapsed)}</p>
+        <p>こんかい　${seconds(result.elapsed)}</p>
         <p>${result.previous == null ? 'はじめてのきろく！' : 'まえのきろく　' + seconds(result.previous)}</p>
         <p>じこベスト　${seconds(result.best)}</p>
         <button class="pixel-button" onClick=${begin}>もういちど</button>

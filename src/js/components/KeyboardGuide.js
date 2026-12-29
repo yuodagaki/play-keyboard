@@ -66,7 +66,7 @@ export function KeyboardGuide({ nextChar, availableKeys, flashError, weakKeys = 
       <button class="keyboard-guide__toggle" onClick=${toggle}>
         ${visible ? 'かくす' : 'みせる'}
       </button>
-      ${visible && weakSet.size > 0 && html`<div class="keyboard-guide__weak-legend">にがてなキー</div>`}
+      ${visible && weakSet.size > 0 && html`<div class="keyboard-guide__weak-legend">れんしゅうちゅうの キー</div>`}
 
       ${visible && html`
         <${HandGuide}

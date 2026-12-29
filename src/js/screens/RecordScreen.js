@@ -39,7 +39,7 @@ function WeakCards({ stats }) {
   if (!keys.length) {
     const tried = Object.keys(stats).length > 0;
     return html`<div class="record-weak record-weak--none">
-      ${tried ? 'いまは にがてな キーが ないよ！ すごい！' : 'ステージを あそぶと、ここに にがてな キーが でるよ'}
+      ${tried ? 'いまは れんしゅうが いる キーは ないよ！ すごい！' : 'ステージを あそぶと、ここに れんしゅうする キーが でるよ'}
     </div>`;
   }
   return html`
@@ -49,7 +49,7 @@ function WeakCards({ stats }) {
         return html`<div key=${k} class="record-weak__card">
           <span class="record-weak__key">${keyLabel(k)}</span>
           <div class="record-weak__finger">${fingerName(k).split('・').map((part, i, all) => html`<span key=${i} class="record-weak__nb">${part}${i < all.length - 1 ? '・' : ''}</span>`)}</div>
-          <div class="record-weak__count">${s.hit + s.miss}かい うって ${s.miss}かい ミス</div>
+          <div class="record-weak__count">${s.hit + s.miss}かい うって ${s.hit}かい できた</div>
         </div>`;
       })}
     </div>
@@ -95,7 +95,7 @@ export function RecordScreen({ slot, onClose }) {
         </section>
 
         <section class="record-section">
-          <h2 class="record-section__title">にがてな キー</h2>
+          <h2 class="record-section__title">これから とくいに する キー</h2>
           <${WeakCards} stats=${stats} />
         </section>
 

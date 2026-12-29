@@ -46,14 +46,6 @@ function ComboRecord({ maxCombo, prevBestCombo }) {
   </div>`;
 }
 
-function cpmRank(cpm) {
-  if (cpm >= 150) return { rank: 'S', label: 'チャンピオン！', color: '#E53935' };
-  if (cpm >= 100) return { rank: 'A', label: 'すごい！',        color: '#FF8F00' };
-  if (cpm >= 60)  return { rank: 'B', label: 'はやい！',          color: '#4CAF50' };
-  if (cpm >= 30)  return { rank: 'C', label: 'ふつう',              color: '#546E7A' };
-  return           { rank: 'D', label: 'ゆっくり',                  color: '#90A4AE' };
-}
-
 function growthMessage({ previous, misses, accuracy, cpm }) {
   if (!previous) return 'はじめてのきろく！';
   if (misses < previous.misses) return 'まえより ミスが ' + (previous.misses - misses) + 'かい へった！';
@@ -67,13 +59,13 @@ function WeakKeys({ keyStats }) {
   const keys = weakKeys(keyStats, 3);
   if (!keys.length) return null;
   return html`<div class="result-weak-keys">
-    <${PixelText}>にがてなキー<//>
+    <${PixelText}>れんしゅうちゅうの キー<//>
     ${keys.map(k => html`<span key=${k} class="key-cap result-weak-keys__key">${keyLabel(k)}</span>`)}
   </div>`;
 }
 
 function StarRow({ stars }) {
-  return html`<div class="result-stars" role="img" aria-label=${'星 ' + stars + ' / 3'}>
+  return html`<div class="result-stars" role="img" aria-label=${'ほし ' + stars + ' / 3'}>
     ${[1, 2, 3].map(n => html`<img key=${n} class=${n <= stars ? 'earned' : 'unearned'}
       style=${{ animationDelay: (n - 1) * .12 + 's' }} src="art/shop/star.png" alt="" />`)}
   </div>`;
@@ -85,7 +77,6 @@ export function StageClearScreen({ result, slot, onOpenShop, onNext, onWorldMap,
   const journey = Object.values(journeys).find(world => world.last === stageId);
   const isFail = stars === 0;
   const isNewCpmRecord = cpm > 0 && cpm > prevBestCpm;
-  const rankInfo = cpm > 0 ? cpmRank(cpm) : null;
 
   const [catalog, setCatalog] = useState(null);
   useEffect(() => {
@@ -151,7 +142,7 @@ export function StageClearScreen({ result, slot, onOpenShop, onNext, onWorldMap,
 
   if (isFail) {
     return html`<div class="screen fail-screen result-screen"><div class="result-panel">
-      <h1><${PixelText} scale=${2}>もう少し！<//></h1>
+      <h1><${PixelText} scale=${2}>もうすこし！<//></h1>
       <div><${PixelText}>${'せいかくさ ' + accuracy + '%'}<//></div>
       <div><${PixelText}>${growthMessage(result)}<//></div>
       <${ComboRecord} maxCombo=${result.maxCombo} prevBestCombo=${result.prevBestCombo} />
@@ -164,7 +155,7 @@ export function StageClearScreen({ result, slot, onOpenShop, onNext, onWorldMap,
       <${LittleKnight} weapon=${slot.weapon} armor=${slot.armor} pose="sad" />
       <div class="result-actions">
         <${ResultButton} label="マップへもどる" icon="back" shortcut="M" onClick=${onWorldMap} />
-        <${ResultButton} label="もう一度！" shortcut="R" primary onClick=${onRetry} />
+        <${ResultButton} label="もういちど！" shortcut="R" primary onClick=${onRetry} />
       </div>
     </div></div>`;
   }
@@ -185,18 +176,18 @@ export function StageClearScreen({ result, slot, onOpenShop, onNext, onWorldMap,
         <div class="result-cards">
           ${!journey && ![12, 21, 25].includes(stageId) && html`<div class="result-hero"><${LittleKnight} weapon=${slot.weapon} armor=${slot.armor} pose="happy" /></div>`}
           <div class="result-card">
-            <div><${PixelText}>コイン獲得<//></div>
+            <div><${PixelText}>コインを ゲット<//></div>
             <div><img class="result-coin" src="art/shop/coin.png" alt="" /> <${PixelText} scale=${2} color="#895027">${'+' + displayCoins}<//></div>
             <${RewardBreakdown} reward=${reward} stars=${stars} />
           </div>
-          ${rankInfo && html`<div class="result-card">
+          ${cpm > 0 && html`<div class="result-card">
             <div><${PixelText}>1ぷんに<//></div>
             <div><${PixelText} scale=${2}>${cpm + 'かい'}<//></div>
             <div><${PixelText}>うてたよ！<//></div>
-            <div><${PixelText}>${rankInfo.rank + ' ' + rankInfo.label}<//></div>
             ${isNewCpmRecord && html`<div><${PixelText} color="#885225">じこベスト！<//></div>`}
+            ${!isNewCpmRecord && prevBestCpm > 0 && html`<div><${PixelText}>${'じこベストは ' + prevBestCpm + 'かい'}<//></div>`}
           </div>`}
-          ${!rankInfo && result.speedLevel > 0 && html`<div class="result-card">
+          ${!(cpm > 0) && result.speedLevel > 0 && html`<div class="result-card">
             <div><${PixelText}>はやさ<//></div>
             <div class="result-speed" aria-label=${'はやさ ' + result.speedLevel + ' / 5'}>${speedMeter(result.speedLevel)}</div>
             <div><${PixelText}>まずは せいかくに うとう！<//></div>
@@ -215,7 +206,7 @@ export function StageClearScreen({ result, slot, onOpenShop, onNext, onWorldMap,
 
         <div class="result-actions">
           <${ResultButton} label="マップへもどる" icon="back" shortcut="M" onClick=${onWorldMap} />
-          <${ResultButton} label="どうぐ屋へ" icon="stall" primary=${canBuyWish} shortcut="S" onClick=${onOpenShop} />
+          <${ResultButton} label="どうぐやへ" icon="stall" primary=${canBuyWish} shortcut="S" onClick=${onOpenShop} />
           <${ResultButton} label="つぎへすすむ" shortcut="N" primary=${!canBuyWish} onClick=${onNext} />
         </div>
       </div>

@@ -45,7 +45,7 @@ function StageNode({ stage, status, stars, portraits, onClick }) {
       ${portraits && html`<span class=${'stage-boss-preview' + (stars > 0 ? '' : ' silhouette')} aria-hidden="true">
         ${portraits.map(path => html`<img key=${path} src=${'art/' + path + '.png'} alt="" />`)}
       </span>`}
-      <button class=${btnClass} aria-label=${`ステージ ${stage.id}${portraits ? ' ボス戦' : ''}`} disabled=${status === 'locked'}>
+      <button class=${btnClass} aria-label=${`ステージ ${stage.id}${portraits ? ' ボスせん' : ''}`} disabled=${status === 'locked'}>
         ${label}
       </button>
       <div class="stage-node__stars">
@@ -111,8 +111,8 @@ function StagePopup({ stage, world, words, slot, onChallenge, onClose }) {
   const stars = slot.progress?.[stage.id]?.stars ?? 0;
   const bestCombo = slot.progress?.[stage.id]?.bestCombo ?? 0;
   const phaseLabel = {
-    A:'アルファベット', B:'ひらがな（清音）', B2:'ひらがな（濁音）', B3:'ようおん',
-    C:'たんご２文字', D:'たんご３文字', E:'たんご４文字', F:'たんご５文字', G:'みじかいぶん',
+    A:'アルファベット', B:'ひらがな（てんてん なし）', B2:'ひらがな（てんてん まる）', B3:'ようおん',
+    C:'たんご２もじ', D:'たんご３もじ', E:'たんご４もじ', F:'たんご５もじ', G:'みじかいぶん',
   };
 
   return html`
@@ -142,7 +142,7 @@ function StagePopup({ stage, world, words, slot, onChallenge, onClose }) {
             もどる <span class="kbd">Esc</span>
           </button>
           <button class="stage-action stage-action--challenge" onClick=${onChallenge}>
-            ${status === 'cleared' ? 'もう一度！' : 'ちょうせん！'} <span class="kbd">Enter</span>
+            ${status === 'cleared' ? 'もういちど！' : 'ちょうせん！'} <span class="kbd">Enter</span>
           </button>
         </div>
       </div>
@@ -224,7 +224,7 @@ export function WorldMapScreen({ slot, onSelectStage, onOpenShop, onOpenRecord, 
             <img src="art/ui/stall.png" alt="" /> ショップ <span class="kbd">S</span>
           </button>
           <button class="pixel-button" disabled=${!endlessUnlocked}
-            title=${endlessUnlocked ? undefined : 'ショップで購入できるよ！'} onClick=${onOpenEndless}>
+            title=${endlessUnlocked ? undefined : 'どうぐやで かえるよ！'} onClick=${onOpenEndless}>
             <img src=${endlessUnlocked ? 'art/shop/endless.png' : 'art/shop/lock.png'} alt="" /> エンドレス
           </button>
         </div>
@@ -259,7 +259,7 @@ export function WorldMapScreen({ slot, onSelectStage, onOpenShop, onOpenRecord, 
               <div class="endless-record-badge__stats">
                 <${PixelText}>${`ループ ${slot.endlessRecord.maxLoop}`}<//>
                 <${PixelText}>${`Lv.${slot.endlessRecord.maxLevel}`}<//>
-                <${PixelText}>${`雑魚 ${slot.endlessRecord.totalMobs}たい`}<//>
+                <${PixelText}>${`ザコ ${slot.endlessRecord.totalMobs}たい`}<//>
                 <${PixelText}>${`ボス ${slot.endlessRecord.totalBosses}たい`}<//>
               </div>
             </div>

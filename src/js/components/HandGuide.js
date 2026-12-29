@@ -4,14 +4,14 @@ import { FINGER_COLOR, KEY_FINGER } from '../data/fingers.js';
 export { FINGER_COLOR, KEY_FINGER };
 
 const fingers = [
-  { type: 'PINKY', name: '小指', frame: 0 },
-  { type: 'RING', name: '薬指', frame: 1 },
-  { type: 'MIDDLE', name: '中指', frame: 2 },
-  { type: 'INDEX', name: '人差し指', frame: 3 },
+  { type: 'PINKY', name: 'こゆび', frame: 0 },
+  { type: 'RING', name: 'くすりゆび', frame: 1 },
+  { type: 'MIDDLE', name: 'なかゆび', frame: 2 },
+  { type: 'INDEX', name: 'ひとさしゆび', frame: 3 },
 ];
 
 function Hand({ side, activeFingers, pressedFinger, flashError }) {
-  const sideName = side === 'L' ? '左手' : '右手';
+  const sideName = side === 'L' ? 'ひだりて' : 'みぎて';
   const active = fingers.filter(f => activeFingers.includes(side + '_' + f.type));
   return html`
     <span class=${'pixel-hand' + (side === 'R' ? ' pixel-hand--right' : '') + (flashError ? ' pixel-hand--error' : '')}

@@ -21,7 +21,7 @@ function SlotCard({ slot, index, onSelect, onDelete }) {
           <${LittleKnight} weapon=${slot.weapon} armor=${slot.armor} />
           <${PixelText} scale=${2}>${'ステージ ' + slot.maxUnlocked}<//>
           <span><img class="pixel-icon" src="art/shop/coin.png" alt="" /> <${PixelText}>${slot.coins + ' コイン'}<//></span>
-          <${PixelText}>さいごにあそんだ日<//>
+          <${PixelText}>さいごに あそんだ ひ<//>
           <${PixelText}>${formatDate(slot.lastPlayedAt)}<//>
         ` : html`
           <img class="save-slot-star" src="art/shop/star.png" alt="" />

@@ -127,7 +127,7 @@ export function ShopScreen({ slot, onWish, onBuy, onEquip, onBuySpecial, onSaleA
         <button class="pixel-button" onClick=${onClose}>
           <img src="art/ui/back.png" alt="" /> もどる <span class="kbd">Esc</span>
         </button>
-        <span style=${{ fontSize:'22px', fontWeight:'900', color:'white', marginLeft:'16px' }}>森のどうぐ屋</span>
+        <span style=${{ fontSize:'22px', fontWeight:'900', color:'white', marginLeft:'16px' }}>もりの どうぐや</span>
         <span style=${{ marginLeft:'auto', fontSize:'20px', fontWeight:'900', color:'#FFD700' }}><img class="pixel-icon" src="art/shop/coin.png" alt="コイン" /> ${slot.coins}</span>
       </div>
 

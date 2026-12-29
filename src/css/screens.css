@@ -1690,9 +1690,9 @@
 .map-header-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
 .map-coins { font-size: 20px; font-weight: 900; color: var(--color-primary); }
 .result-weak-keys { display: flex; justify-content: center; align-items: center; gap: 8px; }
-.result-weak-keys__key { background: var(--color-error); color: white; font-size: 22px; }
+.result-weak-keys__key { background: var(--color-primary-dark); color: var(--color-text); font-size: 22px; }
 .result-goal { display: flex; justify-content: center; }
-/* にがてなキー: 右上の赤い印 */
+/* れんしゅうちゅうの キー: 右上の オレンジの 印 */
 .key-cap--weak::before {
   content: '';
   position: absolute;
@@ -1701,7 +1701,7 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: var(--color-error);
+  background: var(--color-primary-dark);
   border: 2px solid white;
 }
 .keyboard-guide__weak-legend {
@@ -1720,7 +1720,7 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: var(--color-error);
+  background: var(--color-primary-dark);
 }
 .battle-status__speed {
   font-weight: 700;
@@ -1824,7 +1824,7 @@
   column-gap: 14px;
   align-items: center;
   padding: 6px 14px;
-  border: 3px solid var(--color-error);
+  border: 3px solid var(--color-primary-dark);
   border-radius: var(--radius-lg);
 }
 .record-weak__key {
@@ -1835,7 +1835,7 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-md);
-  background: var(--color-error);
+  background: var(--color-primary-dark);
   color: white;
   font-family: var(--font-mono);
   font-size: 40px;
@@ -1861,7 +1861,7 @@
 }
 .record-key--good { background: var(--color-success); color: white; }
 .record-key--practice { background: var(--color-primary); color: var(--color-text); }
-.record-key--weak { background: var(--color-error); color: white; }
+.record-key--weak { background: var(--color-primary-dark); color: var(--color-text); }
 .record-key--none { background: var(--finger-inactive); color: var(--color-muted); }
 .record-legend { display: flex; gap: 20px; margin-top: 4px; font-size: 16px; font-weight: 700; color: var(--color-text); }
 .record-legend__item { display: flex; align-items: center; gap: 6px; }

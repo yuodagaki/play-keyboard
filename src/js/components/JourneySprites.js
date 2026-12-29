@@ -2,11 +2,11 @@ import { html } from 'https://esm.sh/htm/react';
 
 export const journeyNames = {
   rabbit: 'ほしみみウサギ', glider: 'ほしくずモモンガ', owl: 'つきかげフクロウ',
-  mouse: 'しおりヤマネ', penguin: 'インクペンギン', turtle: '大じてんガメ',
-  hedgehog: 'やりもちハリネズミ', cat: 'まほうつかいネコ', lion: 'たてがみ騎士団長',
-  rhino: 'はんこのサイ', snake: 'まきものヘビ', peacock: 'クジャクのことば王',
-  swallow: 'かざきりツバメ', gorilla: 'たいこゴリラ', whale: 'くもくじら船長',
-  armadillo: 'いわよろいアルマジロ', iguana: 'ようがんイグアナ', elephant: 'だいちのゾウ王',
+  mouse: 'しおりヤマネ', penguin: 'インクペンギン', turtle: 'おおじてんガメ',
+  hedgehog: 'やりもちハリネズミ', cat: 'まほうつかいネコ', lion: 'たてがみきしだんちょう',
+  rhino: 'はんこのサイ', snake: 'まきものヘビ', peacock: 'クジャクのことばおう',
+  swallow: 'かざきりツバメ', gorilla: 'たいこゴリラ', whale: 'くもくじらせんちょう',
+  armadillo: 'いわよろいアルマジロ', iguana: 'ようがんイグアナ', elephant: 'だいちのゾウおう',
 };
 
 export const journeys = {
@@ -35,12 +35,12 @@ export function JourneyAnimal({ actor, boss, flash, falling }) {
 }
 
 const scenes = {
-  owl: ['星の妖精を翼で守る', 'くしゃみをしながら道案内'],
-  turtle: ['本棚にかくれたカメのしっぽを引くヤマネ', '本の挿絵とおなじ勝利のポーズ'],
-  lion: ['中庭で敬礼のおけいこ', '光の下を騎士が凱旋'],
-  peacock: ['尾羽を広げてお出迎え', '翼の切符を手渡す'],
-  whale: ['島に見えたのは船長の背中', '船長の背中で出航'],
-  elephant: ['丸太橋を渡るアルマジロを受け止める', 'みんなで勝ちどき'],
+  owl: ['ほしの ようせいを はねで まもる', 'くしゃみを しながら みちあんない'],
+  turtle: ['ほんだなに かくれた カメの しっぽを ひく ヤマネ', 'ほんの えと おなじ かちの ポーズ'],
+  lion: ['なかにわで けいれいの おけいこ', 'ひかりの なかを きしが かえる'],
+  peacock: ['はねを ひろげて おでむかえ', 'はねの きっぷを わたす'],
+  whale: ['しまに みえたのは せんちょうの せなか', 'せんちょうの せなかで しゅっぱつ'],
+  elephant: ['まるたばしを わたる アルマジロを うけとめる', 'みんなで かちどき'],
 };
 
 export function JourneyScene({ world, children }) {

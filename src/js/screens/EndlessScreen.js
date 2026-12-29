@@ -17,7 +17,7 @@ import { calcEndlessReward, dailyKeysLeft, isComboMilestone, comboBonus, comboLe
 
 const ARMOR_XP_MULT = { hat:1.0, helmet:1.1, cape:1.2, armor:1.3, robe:1.5, shield:1.6, divine:1.7, vest:1.8, radiant:1.9 };
 const encounters = [
-  { sprite: ForestBoar, mobs: ['boar'], boss: 'chief', names: { boar: 'うりぼう', chief: '大イノシシ' } },
+  { sprite: ForestBoar, mobs: ['boar'], boss: 'chief', names: { boar: 'うりぼう', chief: 'おおイノシシ' } },
   { sprite: CaveSprite, mobs: ['bat', 'mole'], boss: 'chief', names: caveNames },
   { sprite: IslandSprite, mobs: ['tanuki', 'fox'], boss: 'pair', names: islandNames },
   { sprite: MistSprite, mobs: ['frog', 'otter'], boss: 'deer', names: mistNames },
@@ -329,7 +329,7 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
         }
       }
       newHeroHP = newHeroMaxHP; // レベルアップ時はHP全回復
-      lvlMsg = `Lv.${newLevel} ▲ ${lvlParts.join(' / ')} / HP全回復！`;
+      lvlMsg = `Lv.${newLevel} ▲ ${lvlParts.join(' / ')} / HPが まんたん！`;
     }
     const newXP = rawNewXP % ENDLESS.XP_PER_LEVEL;
 
@@ -412,7 +412,7 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
   const enemyDisplayName = encounter.names[actor];
   const mobLabel     = isBoss
     ? 'ボス！'
-    : `雑魚 ${mobCount + 1} / ${ENDLESS.MOB_COUNT}`;
+    : `ザコ ${mobCount + 1} / ${ENDLESS.MOB_COUNT}`;
 
   return html`
     <div class="screen battle-screen endless-screen">
@@ -529,7 +529,7 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
 
 
         <div class=${'endless-charge' + (striking ? ' striking' : '')}>
-          <span>${striking ? 'こうげき！' : 'あと ' + (ENDLESS.ATTACK_EVERY_N - progress) + ' 打'}</span>
+          <span>${striking ? 'こうげき！' : 'あと ' + (ENDLESS.ATTACK_EVERY_N - progress) + ' もじ'}</span>
           <div class="charge-sword" aria-hidden="true">
             ${Array.from({ length: ENDLESS.ATTACK_EVERY_N }, (_, i) => html`<i key=${i} class=${i < litSegments ? 'lit' : ''} />`)}
           </div>

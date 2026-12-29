@@ -1,6 +1,6 @@
 import { html } from 'https://esm.sh/htm/react';
 
-export const caveNames = { bat: 'ランタンコウモリ', mole: 'つるはしモグラ', chief: '親方モグラ' };
+export const caveNames = { bat: 'ランタンコウモリ', mole: 'つるはしモグラ', chief: 'おやかたモグラ' };
 
 export function CaveSprite({ kind, flash, falling, scene = 'battle' }) {
   const state = falling ? 'fall' : flash ? 'hit' : 'idle';

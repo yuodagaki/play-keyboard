@@ -10,7 +10,7 @@ const GOOD_MISS_RATE = 0.08;
 export const MASTERY_LABEL = {
   good: 'とくい',
   practice: 'れんしゅうちゅう',
-  weak: 'にがて',
+  weak: 'もうすこし',
   none: 'まだ',
 };
 
