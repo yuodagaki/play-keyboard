@@ -12,6 +12,7 @@ import { EnemySVG } from '../components/EnemySVG.js';
 import { KeyboardGuide } from '../components/KeyboardGuide.js';
 import { TutorialOverlay } from '../components/TutorialOverlay.js';
 import { createRomajiQuestion, romajiGuide, romajiFinished } from '../utils/romaji.js';
+import { useTypingInput } from '../utils/useTypingInput.js';
 import { stageQuestionPool, NEW_KEY_RATE } from '../data/stageQuestions.js';
 import { getStage, getWords } from '../data/loader.js';
 import { playSound, playCombo, startBgm, stopBgm } from '../utils/sound.js';
@@ -70,8 +71,6 @@ export function BattleScreen({ stageId, slot, onClear, onBack, onGuideToggle, tu
   const [wordEffect, setWordEffect] = useState(null);
   const [question, setQuestion] = useState(null);
   const [typed, setTyped] = useState('');
-  // 語のおわりの「ん」を n 1回で おえたあと、つづく 2つめの n は ミスに しない
-  const extraNRef = useRef(false);
   const guide = question ? romajiGuide(question.tokens, typed) : '';
   const [correctKeys, setCorrectKeys] = useState(0);
   const [totalKeys, setTotalKeys] = useState(0);
@@ -193,21 +192,10 @@ export function BattleScreen({ stageId, slot, onClear, onBack, onGuideToggle, tu
     return () => window.removeEventListener('keydown', handler);
   });
 
-  // Keydown handler (re-attached whenever relevant state changes)
-  useEffect(() => {
-    if (!stage || !question || fallingEnemy || done || enemies.length === 0) return;
-
-    const handler = (e) => {
-      if (tutorialStep > 0 || e.repeat) return;
+  // 打鍵（受けつけは useTypingInput。ここは いつも 新しい 画面の 値を 見る）
+  const input = useTypingInput((key) => {
+      if (!stage || !question || fallingEnemy || done || enemies.length === 0 || tutorialStep > 0) return;
       if (showHomeGuide) { setShowHomeGuide(false); }
-      if (e.key === 'Escape') return; // 下の専用ハンドラで処理
-
-      const key = e.key.toLowerCase();
-      if (key.length !== 1 || !/[a-z;,./\-]/.test(key)) return;
-
-      const extraN = extraNRef.current && key === 'n';
-      extraNRef.current = false;
-      if (extraN) return;
 
       // 単語完了後の遷移待機中は入力を無視
       if (typed.length >= guide.length) return;
@@ -252,7 +240,7 @@ export function BattleScreen({ stageId, slot, onClear, onBack, onGuideToggle, tu
         setCpm(calcCpm(newCK, battleStartRef.current));
 
         if (finished) {
-          extraNRef.current = finished === 'short';
+          input.skipExtraN(finished === 'short');
           // 完了状態を一時表示してから遷移（複数文字のみ遅延）
           setTyped(nextGuide);
           reactKnight('attack');
@@ -276,8 +264,6 @@ export function BattleScreen({ stageId, slot, onClear, onBack, onGuideToggle, tu
             setCoinFloats(f => [...f, { id: floatId, value: wordCoins }]);
             setTimeout(() => setCoinFloats(f => f.filter(x => x.id !== floatId)), 900);
           }
-
-          const completionDelay = nextGuide.length > 1 ? 220 : 0;
 
           if (newEnemies[enemyIdx].hp <= 0) {
             playSound('enemyDefeat');
@@ -309,16 +295,18 @@ export function BattleScreen({ stageId, slot, onClear, onBack, onGuideToggle, tu
                   setEnemyIdx(nextIdx);
                   setQuestion(pickQuestion(stage, words, practiceQueue.current, weakRef.current));
                 }
-              }, 520);
-            }, 150);
+              }, 450); // やられる演出（boar-tumble 0.45秒）と 同じ
+            }, 80);
           } else {
             playSound('wordComplete');
             setFlashEnemy(true);
             setTimeout(() => setFlashEnemy(false), 180);
-            setTimeout(() => {
+            const nextWord = () => {
               setTyped('');
               setQuestion(pickQuestion(stage, words, practiceQueue.current, weakRef.current));
-            }, completionDelay);
+            };
+            if (nextGuide.length > 1) input.later(nextWord);
+            else nextWord();
           }
         } else {
           setTyped(newTyped);
@@ -344,12 +332,7 @@ export function BattleScreen({ stageId, slot, onClear, onBack, onGuideToggle, tu
 
         }, 350);
       }
-    };
-
-    window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
-  }, [stage, question, typed, fallingEnemy, done, enemies, enemyIdx,
-      correctKeys, totalKeys, showHomeGuide, atk, words, tutorialStep]);
+  });
 
   if (!stage || !question || enemies.length === 0) {
     return html`

@@ -10,6 +10,7 @@ import { MistSprite, mistNames } from '../components/MistSprites.js';
 import { JourneyAnimal, journeys, journeyNames } from '../components/JourneySprites.js';
 import { KeyboardGuide } from '../components/KeyboardGuide.js';
 import { createRomajiQuestion, romajiGuide, romajiFinished } from '../utils/romaji.js';
+import { useTypingInput } from '../utils/useTypingInput.js';
 import { getWords } from '../data/loader.js';
 import { ENDLESS } from '../data/endlessConstants.js';
 import { playSound, playCombo, startBgm, stopBgm } from '../utils/sound.js';
@@ -54,8 +55,6 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
   const [words, setWords] = useState(null);
   const [question, setQuestion] = useState(null);
   const [typed, setTyped] = useState('');
-  // 語のおわりの「ん」を n 1回で おえたあと、つづく 2つめの n は ミスに しない
-  const extraNRef = useRef(false);
   const guide = question ? romajiGuide(question.tokens, typed) : '';
 
   // Enemy
@@ -184,17 +183,15 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
 
   // ─── Keydown handler ────────────────────────────────────────
 
+  // Esc で やめる
   useEffect(() => {
-    if (!question || !words || fallingEnemy || done) return;
+    const handler = (e) => { if (e.key === 'Escape' && !fallingEnemy && !done) handleQuit(); };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  });
 
-    const handler = (e) => {
-      if (e.key === 'Escape') { handleQuit(); return; }
-      if (e.repeat) return; // おしっぱなしは 1回だけ
-      const key = e.key.toLowerCase();
-      if (key.length !== 1 || !/[a-z;,./\-]/.test(key)) return;
-      const extraN = extraNRef.current && key === 'n';
-      extraNRef.current = false;
-      if (extraN) return;
+  const input = useTypingInput((key) => {
+      if (!question || !words || fallingEnemy || done) return;
       if (typed.length >= guide.length) return;
 
       const newTyped = typed + key;
@@ -246,12 +243,14 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
         }
 
         if (finished) {
-          extraNRef.current = finished === 'short';
+          input.skipExtraN(finished === 'short');
           setTyped(nextGuide);
-          setTimeout(() => {
+          const nextWord = () => {
             setTyped('');
             setQuestion(pickQuestion(words, heroLevel));
-          }, newTyped.length > 1 ? 220 : 0);
+          };
+          if (newTyped.length > 1) input.later(nextWord);
+          else nextWord();
         } else {
           setTyped(newTyped);
         }
@@ -273,13 +272,7 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
         setHeroHP(prev => Math.max(0, prev - dmg));
         startTimer();
       }
-    };
-
-    window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
-  }, [question, typed, fallingEnemy, done, words, charCount, enemyHP,
-      isBoss, heroLevel, heroAtkBonus, enemyAtkVal, heroDef,
-      loop, mobCount, sessionMobs, sessionBosses]);
+  });
 
   // Start timer when question is ready
   useEffect(() => {

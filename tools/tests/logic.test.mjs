@@ -1,7 +1,7 @@
 // 計算だけの関数のテスト。実行: node --test tools/tests/*.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createRomajiQuestion, romajiGuide, romajiFinished } from '../../src/js/utils/romaji.js';
 import { isWrongInputMode } from '../../src/js/utils/inputMode.js';
 import { calcStars, nextStarHint, STAR_RULES } from '../../src/js/utils/reward.js';
@@ -141,4 +141,12 @@ test('words.json: ことばの 長さ（小さい ゃゅょ は 前の 字と �
 test('isWrongInputMode: かな・全角は 案内を出し、英字や Enter は 出さない', () => {
   for (const key of ['ち', 'ａ', 'Process']) assert.equal(isWrongInputMode(key), true, key);
   for (const key of ['a', ';', 'Enter', 'Escape', ' ']) assert.equal(isWrongInputMode(key), false, key);
+});
+
+test('index.html: すべての JS を modulepreload している', () => {
+  const root = new URL('../../src/', import.meta.url);
+  const page = readFileSync(new URL('index.html', root), 'utf8');
+  const listed = [...page.matchAll(/modulepreload" href="(js\/[^"]+)"/g)].map(m => m[1]).sort();
+  const files = readdirSync(new URL('js/', root), { recursive: true }).filter(f => f.endsWith('.js')).map(f => 'js/' + f).sort();
+  assert.deepEqual(listed, files);
 });

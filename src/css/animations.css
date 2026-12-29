@@ -96,9 +96,10 @@
   50%       { box-shadow: 0 0 25px var(--color-primary), 0 0 50px var(--color-primary); }
 }
 
+/* 次のキーの 光: transform は 描き直しが いらないので、待っている 間の CPU を 使わない */
 @keyframes key-next-ring {
-  0%, 100% { box-shadow: 0 0 0 2.5px white, 0 0 0 4.5px rgba(26,35,126,0.55); }
-  50%       { box-shadow: 0 0 0 3px white, 0 0 0 6px rgba(26,35,126,0.75), 0 0 10px rgba(26,35,126,0.2); }
+  0%, 100% { transform: scale(1.18); }
+  50%       { transform: scale(1.3); }
 }
 
 @keyframes hp-shake {
@@ -177,14 +178,4 @@
   30%  { transform: scale(1); }
   75%  { opacity: 1; transform: translateY(-10px); }
   100% { opacity: 0; transform: translateY(-40px); }
-}
-
-@keyframes combo-aura {
-  0%, 100% { filter: drop-shadow(0 0 4px var(--color-primary)); }
-  50%      { filter: drop-shadow(0 0 12px var(--color-primary)); }
-}
-
-@keyframes combo-aura-strong {
-  0%, 100% { filter: drop-shadow(0 0 8px var(--color-primary)) drop-shadow(0 0 4px var(--color-error)); }
-  50%      { filter: drop-shadow(0 0 18px var(--color-primary)) drop-shadow(0 0 10px var(--color-error)); }
 }

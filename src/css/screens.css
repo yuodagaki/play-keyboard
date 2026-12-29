@@ -460,7 +460,6 @@
   font-weight: 900;
   color: var(--color-inactive-dark);
   font-family: var(--font-mono);
-  transition: all 0.1s;
 }
 
 .battle-progress__cell--done {
@@ -570,7 +569,6 @@
   font-size: 14px;
   font-weight: 900;
   font-family: var(--font-mono);
-  transition: all 0.1s;
   position: relative;
 }
 
@@ -1656,10 +1654,11 @@
 }
 
 /* コンボ30いじょうで リトルナイトに オーラ */
+/* 明滅させると 毎フレーム 描き直しに なるので、光は 出しっぱなし */
 .combo-aura--lv3,
-.combo-aura--lv4 { animation: combo-aura 1s ease-in-out infinite; }
+.combo-aura--lv4 { filter: drop-shadow(0 0 10px var(--color-primary)); }
 .combo-aura--lv5,
-.combo-aura--lv6 { animation: combo-aura-strong 0.8s ease-in-out infinite; }
+.combo-aura--lv6 { filter: drop-shadow(0 0 16px var(--color-primary)) drop-shadow(0 0 8px var(--color-error)); }
 
 .dmg-float--combo { font-size: 44px; }
 

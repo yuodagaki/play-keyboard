@@ -156,7 +156,7 @@
 | 攻撃（主人公） | `hero-attack` | インラインstyle で適用 |
 | ダメージフロート | `dmg-float` | 0.6s ease-out forwards |
 | ステージノード点滅 | `stage-pulse` | 1.8s ease-in-out infinite |
-| 次キーリング | `key-next-ring` | 0.9s ease-in-out infinite |
+| 次キーリング | `key-next-ring`（transform だけ。box-shadow を 動かすと 待機中も CPU を 使う） | 0.9s ease-in-out infinite |
 | ミスフラッシュ | `miss-flash` | 0.32s ease-out |
 | 指押し込み | `finger-press` | 0.1s → 0.05s |
 | タイトルロゴ浮遊 | `title-float` | 3s ease-in-out infinite |

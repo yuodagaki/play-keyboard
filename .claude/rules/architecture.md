@@ -33,6 +33,7 @@ src/
 │   │   ├── keyMastery.js   # きろく画面の キーの うでまえ
 │   │   └── speed.js        # フェーズA の はやさメーター
 │   │   ├── inputMode.js    # かな入力・日本語入力の 判定
+│   │   ├── useTypingInput.js # 打鍵の 受けつけ（バトル・エンドレス・5もん 共通）
 │   ├── data/
 │   │   ├── loader.js       # JSON fetch & キャッシュ（STAGES, WORLDS, ITEMS）
 │   │   └── fingers.js      # 指の色・キーの たんとう（React なしで 読める）
@@ -59,6 +60,8 @@ src/
 ## モジュールルール
 
 - すべての JS ファイルは `type="module"` で読み込む
+- JS ファイルを 足したら `index.html` の `modulepreload` にも 足す（テストが 確かめる）
+- 速さは `node tools/perf/bench.mjs` で 測る
 - `index.html` は `<script type="module" src="js/main.js">` 1行のみ
 - 各ファイルは `export` で公開し、使う側で `import` する
 - グローバル変数は使わない（`window.xxx` への代入禁止）

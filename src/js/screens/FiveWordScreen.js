@@ -4,6 +4,7 @@ import { RomajiGuide } from '../components/RomajiGuide.js';
 import { KeyboardGuide } from '../components/KeyboardGuide.js';
 import { PixelText } from '../components/PixelText.js';
 import { createRomajiQuestion, romajiGuide } from '../utils/romaji.js';
+import { useTypingInput } from '../utils/useTypingInput.js';
 import { playSound } from '../utils/sound.js';
 
 // Keep this course fixed so saved times remain comparable.
@@ -23,18 +24,22 @@ export function FiveWordScreen({ record, onFinish, onBack }) {
   }
 
   useEffect(() => {
-    function handleKey(event) {
-      if (event.key === 'Escape') { onBack(); return; }
+    const handler = (event) => { if (event.key === 'Escape') onBack(); };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [onBack]);
+
+  useTypingInput((key) => {
       const current = run.current;
-      if (!current || event.repeat || event.ctrlKey || event.metaKey || event.altKey || !/^[a-z]$/i.test(event.key)) return;
+      if (!current) return;
       const now = performance.now();
       const start = current.start ?? now;
-      const typed = current.typed + event.key.toLowerCase();
+      const typed = current.typed + key;
       const guide = romajiGuide(questions[current.index].tokens, typed);
       let next;
       if (guide === null) {
         playSound('miss');
-        next = { ...current, start, miss: true, wrong: event.key, misses: current.misses + 1 };
+        next = { ...current, start, miss: true, wrong: key, misses: current.misses + 1 };
       } else if (typed === guide && current.index === questions.length - 1) {
         run.current = null;
         const elapsed = Math.round(now - start);
@@ -49,10 +54,7 @@ export function FiveWordScreen({ record, onFinish, onBack }) {
       }
       run.current = next;
       setView(next);
-    }
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [record, onFinish, onBack]);
+  });
 
   const question = view && questions[view.index];
   const guide = question && romajiGuide(question.tokens, view.typed);
