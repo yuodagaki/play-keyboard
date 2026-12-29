@@ -1689,3 +1689,5 @@
 .map-equip__names { font-size: 15px; font-weight: 900; color: white; }
 .map-header-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
 .map-coins { font-size: 20px; font-weight: 900; color: var(--color-primary); }
+.result-weak-keys { display: flex; justify-content: center; align-items: center; gap: 8px; }
+.result-weak-keys__key { background: var(--color-error); color: white; font-weight: 700; }

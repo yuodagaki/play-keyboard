@@ -13,6 +13,7 @@ import { playSound } from '../utils/sound.js';
 
 import { STAR_MULTIPLIER } from '../utils/reward.js';
 import { itemArt } from '../utils/equipment.js';
+import { weakKeys, keyLabel } from '../utils/weakKeys.js';
 
 function rewardLines(reward, stars) {
   return [
@@ -57,6 +58,16 @@ function growthMessage({ previous, misses, accuracy, cpm }) {
   if (accuracy > previous.accuracy) return 'せいかくさが ' + (accuracy - previous.accuracy) + 'ポイント あがった！';
   if (previous.cpm > 0 && cpm > previous.cpm) return '1ぷんに ' + (cpm - previous.cpm) + 'かい おおく うてた！';
   return 'まえのせいかくさ ' + previous.accuracy + '%';
+}
+
+// こんかい ミスが多かったキー（つぎの もんだいに すこし多めに でる）
+function WeakKeys({ keyStats }) {
+  const keys = weakKeys(keyStats, 3);
+  if (!keys.length) return null;
+  return html`<div class="result-weak-keys">
+    <${PixelText}>にがてなキー<//>
+    ${keys.map(k => html`<span key=${k} class="key-cap result-weak-keys__key">${keyLabel(k)}</span>`)}
+  </div>`;
 }
 
 function StarRow({ stars }) {
@@ -139,6 +150,7 @@ export function StageClearScreen({ result, slot, onOpenShop, onNext, onWorldMap,
       <div><${PixelText}>${'せいかくさ ' + accuracy + '%'}<//></div>
       <div><${PixelText}>${growthMessage(result)}<//></div>
       <${ComboRecord} maxCombo=${result.maxCombo} prevBestCombo=${result.prevBestCombo} />
+      <${WeakKeys} keyStats=${result.keyStats} />
       <div><${PixelText}>せいかく50%いじょうでクリアだよ！<//></div>
       ${reward.total > 0 && html`<div class="result-breakdown">
         <div><img class="result-coin" src="art/shop/coin.png" alt="" /> <${PixelText}>${'がんばったぶん +' + reward.total}<//></div>
@@ -161,6 +173,7 @@ export function StageClearScreen({ result, slot, onOpenShop, onNext, onWorldMap,
         <${StarRow} stars=${stars} />
         <div><${PixelText}>${growthMessage(result)}<//></div>
         <${ComboRecord} maxCombo=${result.maxCombo} prevBestCombo=${result.prevBestCombo} />
+        <${WeakKeys} keyStats=${result.keyStats} />
         <div class="result-cards">
           <div class="result-card">
             <div><${PixelText}>コイン獲得<//></div>

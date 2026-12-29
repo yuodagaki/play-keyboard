@@ -38,6 +38,7 @@ type SaveSlot = {
   }>,
   maxUnlocked: number,
   daily: { date: string, keys: number } | null,  // きょうのれんしゅうボーナス（date は 'YYYY-MM-DD'、ローカル日付）
+  keyStats: Record<string, { hit: number, miss: number }>,  // キーごとの せいかい・ミス（にがてなキー。1キー60回を超えたら半分にする）
 }
 ```
 
@@ -79,7 +80,7 @@ export function defaultGameState(): Omit<SaveSlot, 'id'|'name'|'createdAt'|'last
 | タイミング | 処理 |
 |-----------|------|
 | ステージクリア時（失敗時も） | `saveSlot()` を呼ぶ（もじコインと daily.keys を加算、bestCombo を更新） |
-| バトルを途中でやめたとき | コインか daily.keys か bestCombo に変化があれば `saveSlot()` を呼ぶ |
+| バトルを途中でやめたとき | コインか daily.keys か bestCombo か keyStats に変化があれば `saveSlot()` を呼ぶ |
 | アイテム購入・装備変更時 | `saveSlot()` を呼ぶ |
 | アプリ終了・画面遷移時 | 自動保存しない（明示的なタイミングのみ） |
 

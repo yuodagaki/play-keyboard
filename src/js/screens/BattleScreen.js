@@ -15,6 +15,7 @@ import { createRomajiQuestion, romajiGuide } from '../utils/romaji.js';
 import { stageQuestionPool } from '../data/stageQuestions.js';
 import { getStage, getWords } from '../data/loader.js';
 import { playSound, playCombo, startBgm, stopBgm } from '../utils/sound.js';
+import { countKey, weakKeys, wordsWithKeys, WEAK_KEY_QUESTION_RATE } from '../utils/weakKeys.js';
 import { calcStageReward, dailyKeysLeft, keyCoinValue, isComboMilestone, nextComboMilestone, comboLevel, comboLabel, comboBonus } from '../utils/reward.js';
 
 const ENEMY_NAMES = {
@@ -55,9 +56,12 @@ const wordEffects = {
   みずをくもう: 'water',
 };
 
-function pickQuestion(stage, words, practiceQueue) {
+function pickQuestion(stage, words, practiceQueue, weak = []) {
   if (practiceQueue.length) return createRomajiQuestion(practiceQueue.shift());
-  const list = stageQuestionPool(stage, words);
+  const pool = stageQuestionPool(stage, words);
+  // にがてなキーを含む問題を ときどき まぜる
+  const weakPool = Math.random() < WEAK_KEY_QUESTION_RATE ? wordsWithKeys(pool, weak) : [];
+  const list = weakPool.length ? weakPool : pool;
   const word = list[Math.floor(Math.random() * list.length)];
   return createRomajiQuestion(word);
 }
@@ -94,6 +98,9 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
   const [coinFloats, setCoinFloats] = useState([]);
   const [dailyLeft, setDailyLeft] = useState(0);
   const quitRef = useRef(false);
+  // このバトルの キーごとの せいかい・ミス
+  const keyStatsRef = useRef({});
+  const weakRef = useRef(weakKeys(slot.keyStats));
   // コンボ: 打鍵ハンドラが古い state を見ないよう ref で数え、表示用に state へ写す
   const comboRef = useRef(0);
   const maxComboRef = useRef(0);
@@ -111,7 +118,7 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
     const reward = stage
       ? calcStageReward({ stage, stars: 0, keyCoins: wholeCoins(keyCoinRef.current), comboCoins: comboCoinRef.current, armor: slot.armor })
       : { total: 0 };
-    onBack({ stageId, reward, dailyKeys: dailyUsedRef.current, maxCombo: maxComboRef.current });
+    onBack({ stageId, reward, dailyKeys: dailyUsedRef.current, maxCombo: maxComboRef.current, keyStats: keyStatsRef.current });
   };
 
   const atk = weaponAtk(slot.weapon);
@@ -146,7 +153,8 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
     practiceQueue.current = [...(stage.practiceWords ?? [])];
     setEnemies(Array.from({ length: stage.enemyCount }, () => ({ hp: stage.enemyMaxHP })));
     setEnemyIdx(0);
-    setQuestion(pickQuestion(stage, words, practiceQueue.current));
+    keyStatsRef.current = {};
+    setQuestion(pickQuestion(stage, words, practiceQueue.current, weakRef.current));
     setTyped('');
     setCorrectKeys(0);
     setTotalKeys(0);
@@ -190,11 +198,13 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
       // 単語完了後の遷移待機中は入力を無視
       if (typed.length >= guide.length) return;
 
+      const expectedKey = guide[typed.length];
       const newTyped = typed + key;
       const nextGuide = romajiGuide(question.tokens, newTyped);
 
       if (nextGuide !== null) {
         playSound('correct');
+        countKey(keyStatsRef.current, key, true);
         settleKnight();
         const newCK = correctKeys + 1;
         const newTK = totalKeys + 1;
@@ -277,10 +287,10 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
                     stage, stars, keyCoins: wholeCoins(keyCoinRef.current), comboCoins: comboCoinRef.current,
                     armor: slot.armor, previous: slot.progress?.[stageId], cpm: finalCpm,
                   });
-                  onClear({ stageId, stars, reward, dailyKeys: dailyUsedRef.current, accuracy: finalAcc, cpm: finalCpm, misses: newTK - newCK, maxCombo: maxComboRef.current });
+                  onClear({ stageId, stars, reward, dailyKeys: dailyUsedRef.current, accuracy: finalAcc, cpm: finalCpm, misses: newTK - newCK, maxCombo: maxComboRef.current, keyStats: keyStatsRef.current });
                 } else {
                   setEnemyIdx(nextIdx);
-                  setQuestion(pickQuestion(stage, words, practiceQueue.current));
+                  setQuestion(pickQuestion(stage, words, practiceQueue.current, weakRef.current));
                 }
               }, 520);
             }, 150);
@@ -290,7 +300,7 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
             setTimeout(() => setFlashEnemy(false), 180);
             setTimeout(() => {
               setTyped('');
-              setQuestion(pickQuestion(stage, words, practiceQueue.current));
+              setQuestion(pickQuestion(stage, words, practiceQueue.current, weakRef.current));
             }, completionDelay);
           }
         } else {
@@ -298,6 +308,7 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
         }
       } else {
         playSound('miss');
+        if (expectedKey) countKey(keyStatsRef.current, expectedKey, false);
         // Miss — keep typed as-is (retry from the wrong character)
         const newTK = totalKeys + 1;
         setTotalKeys(newTK);

@@ -5,6 +5,7 @@ import { createRoot } from 'https://esm.sh/react-dom/client';
 
 import { saveSlot } from './utils/save.js';
 import { todayKey, dailyKeysUsed } from './utils/reward.js';
+import { mergeKeyStats } from './utils/weakKeys.js';
 import { preloadAll } from './data/loader.js';
 import { isMuted, toggleMute } from './utils/sound.js';
 
@@ -85,6 +86,7 @@ function App() {
       // 1もじコインは しっぱいしても もらえる（がんばったぶん）
       coins: slot.coins + reward.total,
       daily: { date: today, keys: dailyKeysUsed(slot, today) + dailyKeys },
+      keyStats: mergeKeyStats(slot.keyStats, result.keyStats),
     };
     if (!isFail) {
       record.stars = Math.max(previous.stars ?? 0, stars);
@@ -107,10 +109,10 @@ function App() {
   }, [mapNotice]);
 
   // バトルを とちゅうでやめたとき: それまでの もじコイン（＋そうびボーナス）を渡す
-  const handleBattleQuit = ({ stageId, reward, dailyKeys, maxCombo = 0 }) => {
+  const handleBattleQuit = ({ stageId, reward, dailyKeys, maxCombo = 0, keyStats = {} }) => {
     const previous = slot.progress?.[stageId] ?? {};
     const isNewBestCombo = maxCombo > (previous.bestCombo ?? 0);
-    if (reward.total > 0 || dailyKeys > 0 || isNewBestCombo) {
+    if (reward.total > 0 || dailyKeys > 0 || isNewBestCombo || Object.keys(keyStats).length) {
       const today = todayKey();
       const newSlot = {
         ...slot,
@@ -119,6 +121,7 @@ function App() {
           : slot.progress,
         coins: slot.coins + reward.total,
         daily: { date: today, keys: dailyKeysUsed(slot, today) + dailyKeys },
+        keyStats: mergeKeyStats(slot.keyStats, keyStats),
       };
       setSlot(newSlot);
       saveSlot(newSlot);
