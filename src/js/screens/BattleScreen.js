@@ -16,7 +16,7 @@ import { stageQuestionPool } from '../data/stageQuestions.js';
 import { getStage, getWords } from '../data/loader.js';
 import { playSound, playCombo, startBgm, stopBgm } from '../utils/sound.js';
 import { countKey, weakKeys, wordsWithKeys, WEAK_KEY_QUESTION_RATE } from '../utils/weakKeys.js';
-import { calcStageReward, dailyKeysLeft, keyCoinValue, isComboMilestone, nextComboMilestone, comboLevel, comboLabel, comboBonus } from '../utils/reward.js';
+import { calcStars, calcStageReward, dailyKeysLeft, keyCoinValue, isComboMilestone, nextComboMilestone, comboLevel, comboLabel, comboBonus } from '../utils/reward.js';
 
 const ENEMY_NAMES = {
   slime: 'スライム', mushroom: 'キノコ', goblin: 'ゴブリン',
@@ -43,12 +43,6 @@ function wholeCoins(value) {
   return Math.floor(value + 1e-9);
 }
 
-function calcStars(acc) {
-  if (acc >= 90) return 3;
-  if (acc >= 70) return 2;
-  if (acc >= 50) return 1;
-  return 0;
-}
 
 const wordEffects = {
   ちずをひらく: 'map',
@@ -281,7 +275,7 @@ export function BattleScreen({ stageId, slot, onClear, onBack, tutorialStep, onT
                   if (quitRef.current) return;
                   setDone(true);
                   const finalAcc = Math.round(newCK / newTK * 100);
-                  const stars = calcStars(finalAcc);
+                  const stars = calcStars(finalAcc, maxComboRef.current);
                   const finalCpm = calcCpm(newCK, battleStartRef.current) ?? 0;
                   const reward = calcStageReward({
                     stage, stars, keyCoins: wholeCoins(keyCoinRef.current), comboCoins: comboCoinRef.current,

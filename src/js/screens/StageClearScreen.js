@@ -11,7 +11,7 @@ import { useState, useEffect } from 'https://esm.sh/react';
 import { Confetti } from '../components/Confetti.js';
 import { playSound } from '../utils/sound.js';
 
-import { STAR_MULTIPLIER } from '../utils/reward.js';
+import { STAR_MULTIPLIER, STAR_RULES, nextStarHint } from '../utils/reward.js';
 import { itemArt } from '../utils/equipment.js';
 import { weakKeys, keyLabel } from '../utils/weakKeys.js';
 
@@ -151,7 +151,8 @@ export function StageClearScreen({ result, slot, onOpenShop, onNext, onWorldMap,
       <div><${PixelText}>${growthMessage(result)}<//></div>
       <${ComboRecord} maxCombo=${result.maxCombo} prevBestCombo=${result.prevBestCombo} />
       <${WeakKeys} keyStats=${result.keyStats} />
-      <div><${PixelText}>せいかく50%いじょうでクリアだよ！<//></div>
+      <div class="result-goal"><${PixelText} scale=${2}>${nextStarHint(accuracy, result.maxCombo)}<//></div>
+      <div><${PixelText}>${'せいかく' + STAR_RULES.clear + '%いじょうでクリアだよ！'}<//></div>
       ${reward.total > 0 && html`<div class="result-breakdown">
         <div><img class="result-coin" src="art/shop/coin.png" alt="" /> <${PixelText}>${'がんばったぶん +' + reward.total}<//></div>
       </div>`}
@@ -171,6 +172,7 @@ export function StageClearScreen({ result, slot, onOpenShop, onNext, onWorldMap,
         <div><${PixelText}>${'ステージ ' + stageId}<//></div>
         <div><${PixelText}>${'せいかくさ ' + accuracy + '% で ほし ' + stars + 'こ！'}<//></div>
         <${StarRow} stars=${stars} />
+        ${stars < 3 && html`<div class="result-goal"><${PixelText}>${nextStarHint(accuracy, result.maxCombo)}<//></div>`}
         <div><${PixelText}>${growthMessage(result)}<//></div>
         <${ComboRecord} maxCombo=${result.maxCombo} prevBestCombo=${result.prevBestCombo} />
         <${WeakKeys} keyStats=${result.keyStats} />

@@ -10,6 +10,38 @@ export const STAR_MULTIPLIER = [0, 1, 1.3, 1.6];
 export const DAILY_BONUS_KEYS = 500;
 export const DAILY_BONUS_MULTIPLIER = 2;
 
+// ほしの きじゅん（せいかくさ %）。ほし3つは「とても せいかく」か「せいかく ＋ ながい コンボ」で とれる
+export const STAR_RULES = {
+  clear: 50,
+  two: 75,
+  three: 90,
+  threeWithCombo: { accuracy: 85, combo: 30 },
+};
+
+export function calcStars(accuracy, maxCombo = 0) {
+  const r = STAR_RULES;
+  if (accuracy >= r.three) return 3;
+  if (accuracy >= r.threeWithCombo.accuracy && maxCombo >= r.threeWithCombo.combo) return 3;
+  if (accuracy >= r.two) return 2;
+  if (accuracy >= r.clear) return 1;
+  return 0;
+}
+
+// つぎの ほしまでの めあて（クリア画面の ひとこと）。ほし3つなら null
+export function nextStarHint(accuracy, maxCombo = 0) {
+  const r = STAR_RULES;
+  const stars = calcStars(accuracy, maxCombo);
+  if (stars >= 3) return null;
+  if (stars === 2) {
+    const viaCombo = accuracy >= r.threeWithCombo.accuracy
+      ? 'コンボ ' + r.threeWithCombo.combo + ' で'
+      : 'せいかくさ ' + r.threeWithCombo.accuracy + '% と コンボ ' + r.threeWithCombo.combo + ' で';
+    return 'せいかくさ ' + r.three + '% か、' + viaCombo + ' ほし3つ！';
+  }
+  const goal = stars === 1 ? r.two : r.clear;
+  return 'あと ' + (goal - accuracy) + '% で ほし' + (stars + 1) + 'つ！';
+}
+
 // じこベスト更新ボーナス: 前回ベストより この値以上 CPM が上がったときだけ
 export const RECORD_MIN_GAIN = 3;
 

@@ -62,7 +62,7 @@ export function simulate({ items, laps = 4, acc = 0.8, cpmBoost = 0, accGain = 0
         }
       }
       const accPct = Math.round(correct / total * 100);
-      const stars = accPct >= 90 ? 3 : accPct >= 70 ? 2 : accPct >= 50 ? 1 : 0;
+      const stars = R.calcStars(accPct);
       const cpm = CPM[st.phase] * (1 + cpmBoost * lap);
       const prev = progress[st.id] ?? {};
       const r = R.calcStageReward({ stage: st, stars, keyCoins: Math.floor(keyCoins + 1e-9), comboCoins,
