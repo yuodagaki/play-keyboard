@@ -104,8 +104,8 @@ export function BattleScreen({ stageId, slot, onClear, onBack, onGuideLevel, tut
   const keyStatsRef = useRef({});
   const weakRef = useRef(weakKeys(slot.keyStats));
   // ガイドなしボーナス: さいごまで ガイドを 見ずに 打てたか
-  // ガイドの 段階は ファイルごとに 保存（slot.guideLevel）。つぎの バトルでも そのまま
-  const [guideLevel, setGuideLevel] = useState(() => slotGuideLevel(slot));
+  // ガイドの 段階は 自分で 選ぶと ファイルごとに 保存（slot.guideLevel）。選ぶまでは おまかせ
+  const [guideLevel, setGuideLevel] = useState(() => slotGuideLevel(slot, stageId));
   const [peek, setPeek] = useState(false);
   const guideUsedRef = useRef(false);
   const changeGuide = (next) => {

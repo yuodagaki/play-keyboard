@@ -8,6 +8,9 @@ export function nextGuideLevel(level) {
 }
 
 // 前の セーブは 「かくす」だけを おぼえている（guideHidden）
-export function slotGuideLevel(slot) {
-  return slot.guideLevel ?? (slot.guideHidden ? 'off' : 'full');
+// 自分で 選んで いなければ おまかせ: ほし3つを とった ステージは 「ゆびだけ」で はじめる
+export function slotGuideLevel(slot, stageId) {
+  if (slot.guideLevel) return slot.guideLevel;
+  if (slot.guideHidden) return 'off';
+  return slot.progress?.[stageId]?.stars >= 3 ? 'finger' : 'full';
 }

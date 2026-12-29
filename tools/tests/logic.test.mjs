@@ -193,3 +193,10 @@ test('バッジ: 段の キーが ぜんぶ とくいに なると もらえ、�
   assert.deepEqual(earnedBadges({ keyStats: good }), ['bottom']);
   assert.deepEqual(earnedBadges({ keyStats: { z: { hit: 1, miss: 9 } }, badges: ['bottom'] }), ['bottom']);
 });
+
+test('ガイドの おまかせ: ほし3つの ステージは ゆびだけ。自分で 選んだら そのまま', () => {
+  const progress = { 1: { stars: 3 }, 2: { stars: 2 } };
+  assert.equal(slotGuideLevel({ progress }, 1), 'finger');
+  assert.equal(slotGuideLevel({ progress }, 2), 'full');
+  assert.equal(slotGuideLevel({ progress, guideLevel: 'full' }, 1), 'full');
+});
