@@ -168,6 +168,7 @@ function App() {
       endlessRecord: newRecord,
       coins: slot.coins + (reward?.total ?? 0),
       daily: { date: today, keys: dailyKeysUsed(slot, today) + dailyKeys },
+      keyStats: mergeKeyStats(slot.keyStats, result.keyStats),
     };
     setSlot(newSlot);
     saveSlot(newSlot);
@@ -176,7 +177,7 @@ function App() {
   };
 
   // エンドレスを とちゅうでやめたとき: それまでの コインを渡す
-  const handleEndlessQuit = ({ reward, dailyKeys }) => handleBattleQuit({ reward, dailyKeys });
+  const handleEndlessQuit = ({ reward, dailyKeys, keyStats }) => handleBattleQuit({ reward, dailyKeys, keyStats });
 
   const handleEndlessRetry    = () => setScreen('endless');
   const handleEndlessWorldMap = () => setScreen('worldmap');
@@ -261,8 +262,8 @@ function App() {
     }
     if (screen === 'fivewords' && slot) {
       const record = slot.fiveWordsV1;
-      const finish = lastMs => {
-        const updated = { ...slot, fiveWordsV1: { lastMs, bestMs: Math.min(record?.bestMs ?? lastMs, lastMs) } };
+      const finish = (lastMs, keyStats) => {
+        const updated = { ...slot, keyStats: mergeKeyStats(slot.keyStats, keyStats), fiveWordsV1: { lastMs, bestMs: Math.min(record?.bestMs ?? lastMs, lastMs) } };
         saveSlot(updated);
         setSlot(updated);
       };

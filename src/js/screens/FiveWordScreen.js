@@ -4,6 +4,7 @@ import { RomajiGuide } from '../components/RomajiGuide.js';
 import { KeyboardGuide } from '../components/KeyboardGuide.js';
 import { PixelText } from '../components/PixelText.js';
 import { createRomajiQuestion, romajiGuide } from '../utils/romaji.js';
+import { countKey } from '../utils/weakKeys.js';
 import { useTypingInput } from '../utils/useTypingInput.js';
 import { playSound } from '../utils/sound.js';
 
@@ -13,12 +14,14 @@ const seconds = ms => (ms / 1000).toFixed(2) + 'びょう';
 
 export function FiveWordScreen({ record, onFinish, onBack }) {
   const run = useRef(null);
+  const keyStats = useRef({});
   const [view, setView] = useState(null);
   const [result, setResult] = useState(null);
 
   function begin() {
     const initial = { index: 0, typed: '', start: null, miss: false, misses: 0 };
     run.current = initial;
+    keyStats.current = {};
     setView(initial);
     setResult(null);
   }
@@ -37,6 +40,8 @@ export function FiveWordScreen({ record, onFinish, onBack }) {
       const typed = current.typed + key;
       const guide = romajiGuide(questions[current.index].tokens, typed);
       let next;
+      if (guide === null) countKey(keyStats.current, romajiGuide(questions[current.index].tokens, current.typed)[current.typed.length], false);
+      else countKey(keyStats.current, key, true);
       if (guide === null) {
         playSound('miss');
         next = { ...current, start, miss: true, wrong: key, misses: current.misses + 1 };
@@ -44,7 +49,7 @@ export function FiveWordScreen({ record, onFinish, onBack }) {
         run.current = null;
         const elapsed = Math.round(now - start);
         setResult({ elapsed, perfect: current.misses === 0, previous: record?.lastMs, best: Math.min(record?.bestMs ?? elapsed, elapsed) });
-        onFinish(elapsed);
+        onFinish(elapsed, keyStats.current);
         playSound('stageClear');
         return;
       } else {

@@ -11,6 +11,7 @@ import { JourneyAnimal, journeys, journeyNames } from '../components/JourneySpri
 import { KeyboardGuide } from '../components/KeyboardGuide.js';
 import { createRomajiQuestion, romajiGuide, romajiFinished } from '../utils/romaji.js';
 import { START_INTERVAL_MS, nextInterval, enemyTimerMs } from '../utils/endlessTimer.js';
+import { countKey } from '../utils/weakKeys.js';
 import { useTypingInput } from '../utils/useTypingInput.js';
 import { getWords } from '../data/loader.js';
 import { ENDLESS } from '../data/endlessConstants.js';
@@ -111,6 +112,7 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
   const comboCoinRef = useRef(0);
   const dailyLeftRef = useRef(dailyKeysLeft(slot));
   const dailyUsedRef = useRef(0);
+  const keyStatsRef = useRef({}); // キーごとの せいかい・ミス
   const rewardedRef  = useRef(false);
   const [earnedCoins, setEarnedCoins] = useState(0);
   const [combo, setCombo] = useState(0);
@@ -128,7 +130,7 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
   const handleQuit = () => {
     if (rewardedRef.current) return;
     rewardedRef.current = true;
-    onBack({ reward: currentReward(), dailyKeys: dailyUsedRef.current });
+    onBack({ reward: currentReward(), dailyKeys: dailyUsedRef.current, keyStats: keyStatsRef.current });
   };
 
   // Keep refs current
@@ -158,7 +160,7 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
       setTimeout(() => {
         if (rewardedRef.current) return;
         rewardedRef.current = true;
-        onGameOver({ loop, sessionMobs, sessionBosses, heroLevel, reward: currentReward(), dailyKeys: dailyUsedRef.current });
+        onGameOver({ loop, sessionMobs, sessionBosses, heroLevel, reward: currentReward(), dailyKeys: dailyUsedRef.current, keyStats: keyStatsRef.current });
       }, 400);
     }
   }, [heroHP]);
@@ -206,6 +208,7 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
 
       if (nextGuide !== null) {
         playSound('correct');
+        countKey(keyStatsRef.current, key, true);
         setPeek(false);
         const isDailyBonus = dailyUsedRef.current < dailyLeftRef.current;
         if (isDailyBonus) dailyUsedRef.current += 1;
@@ -266,6 +269,7 @@ export function EndlessScreen({ slot, onGameOver, onBack }) {
         }
       } else {
         playSound('miss');
+        countKey(keyStatsRef.current, guide[typed.length], false);
         comboRef.current = 0;
         setCombo(0);
         // Typo → enemy attacks (keep typed as-is, retry from wrong character)
