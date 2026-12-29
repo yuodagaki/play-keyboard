@@ -4,6 +4,7 @@ import { RomajiGuide } from '../components/RomajiGuide.js';
 import { KeyboardGuide } from '../components/KeyboardGuide.js';
 import { PixelText } from '../components/PixelText.js';
 import { createRomajiQuestion, romajiGuide } from '../utils/romaji.js';
+import { LearnedKeys } from '../components/LearnedKeys.js';
 import { countKey } from '../utils/weakKeys.js';
 import { useTypingInput } from '../utils/useTypingInput.js';
 import { playSound } from '../utils/sound.js';
@@ -49,7 +50,8 @@ export function FiveWordScreen({ record, onFinish, onBack }) {
         run.current = null;
         const elapsed = Math.round(now - start);
         setResult({ elapsed, perfect: current.misses === 0, previous: record?.lastMs, best: Math.min(record?.bestMs ?? elapsed, elapsed) });
-        onFinish(elapsed, keyStats.current);
+        const learned = onFinish(elapsed, keyStats.current);
+        setResult(r => ({ ...r, learned }));
         playSound('stageClear');
         return;
       } else {
@@ -69,6 +71,7 @@ export function FiveWordScreen({ record, onFinish, onBack }) {
       <h1><${PixelText} scale=${2}>おなじ5もんチャレンジ<//></h1>
       ${result ? html`
         ${result.perfect && html`<p><${PixelText} color="#875324">5もんぜんぶ ミスなし！<//></p>`}
+        <${LearnedKeys} keys=${result.learned} />
         <p>こんかい　${seconds(result.elapsed)}</p>
         <p>${result.previous == null ? 'はじめてのきろく！' : 'まえのきろく　' + seconds(result.previous)}</p>
         <p>じこベスト　${seconds(result.best)}</p>

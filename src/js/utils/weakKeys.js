@@ -52,3 +52,10 @@ export function wordsWithKeys(pool, keys) {
 export function keyLabel(key) {
   return key === '-' ? 'ー' : key.toUpperCase();
 }
+
+// こんかいで にがてを そつぎょうした キー。
+// こんかい ミスなしで 3回以上 打てて、にがての 中から 外れたもの
+export function learnedKeys(before = {}, after = {}, round = {}) {
+  const still = new Set(weakKeys(after, Infinity));
+  return weakKeys(before, Infinity).filter(k => !still.has(k) && round[k]?.miss === 0 && round[k].hit >= 3);
+}

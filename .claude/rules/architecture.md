@@ -44,6 +44,7 @@ src/
 │   │   ├── Confetti.js     # 紙吹雪エフェクト
 │   │   └── KeyboardGuide.js # キーボードガイド表示
 │   │   ├── InputModeNotice.js # 英字入力でない ときの 案内
+│   │   ├── LearnedKeys.js # 「できるように なった！」
 │   └── screens/
 │       ├── TitleScreen.js      # タイトル・セーブスロット選択
 │       ├── WorldMapScreen.js   # ワールドマップ

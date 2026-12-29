@@ -7,7 +7,7 @@ import { isWrongInputMode } from '../../src/js/utils/inputMode.js';
 import { nextInterval, enemyTimerMs } from '../../src/js/utils/endlessTimer.js';
 import { nextGuideLevel, slotGuideLevel } from '../../src/js/utils/guide.js';
 import { calcStars, nextStarHint, STAR_RULES } from '../../src/js/utils/reward.js';
-import { countKey, mergeKeyStats, weakKeys, wordsWithKeys, keyLabel } from '../../src/js/utils/weakKeys.js';
+import { countKey, mergeKeyStats, weakKeys, learnedKeys, wordsWithKeys, keyLabel } from '../../src/js/utils/weakKeys.js';
 
 test('calcStars: せいかくさの きじゅん', () => {
   assert.equal(calcStars(49), 0);
@@ -170,4 +170,10 @@ test('ガイドの 3段階と 前の セーブ', () => {
 
 test('ー の 練習は - 1打', () => {
   assert.equal(romajiGuide(createRomajiQuestion('ー').tokens, ''), '-');
+});
+
+test('learnedKeys: ミスなしで 打てて にがてから 外れた キー', () => {
+  const before = { p: { hit: 8, miss: 2 }, a: { hit: 2, miss: 3 } };
+  const round = { p: { hit: 6, miss: 0 }, a: { hit: 3, miss: 0 } };
+  assert.deepEqual(learnedKeys(before, mergeKeyStats(before, round), round), ['p']);
 });

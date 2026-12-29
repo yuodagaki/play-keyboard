@@ -1896,3 +1896,6 @@
   font-size: 44px;
 }
 .battle-home__key--done { background: var(--color-success); border-bottom-color: var(--color-success); color: white; }
+
+/* にがてだった キーの 卒業 */
+.result-learned { margin: 4px 0; animation: slide-up 0.3s ease-out; }

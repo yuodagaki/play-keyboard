@@ -5,7 +5,7 @@ import { createRoot } from 'https://esm.sh/react-dom/client';
 
 import { saveSlot } from './utils/save.js';
 import { todayKey, dailyKeysUsed } from './utils/reward.js';
-import { mergeKeyStats } from './utils/weakKeys.js';
+import { mergeKeyStats, learnedKeys } from './utils/weakKeys.js';
 import { itemPrice } from './utils/price.js';
 import { preloadAll } from './data/loader.js';
 import { isMuted, toggleMute } from './utils/sound.js';
@@ -98,7 +98,7 @@ function App() {
     }
     setSlot(newSlot);
     saveSlot(newSlot);
-    setClearResult({ ...result, prevBestCpm: previous.bestCpm ?? 0, prevBestCombo: previous.bestCombo ?? 0, previous: previous.lastAttempt });
+    setClearResult({ ...result, prevBestCpm: previous.bestCpm ?? 0, prevBestCombo: previous.bestCombo ?? 0, previous: previous.lastAttempt, learned: learnedKeys(slot.keyStats, newSlot.keyStats, result.keyStats) });
     setScreen('stageclear');
   };
 
@@ -172,7 +172,7 @@ function App() {
     };
     setSlot(newSlot);
     saveSlot(newSlot);
-    setEndlessResult({ ...result, isBest });
+    setEndlessResult({ ...result, isBest, learned: learnedKeys(slot.keyStats, newSlot.keyStats, result.keyStats) });
     setScreen('endlessgameover');
   };
 
@@ -266,6 +266,7 @@ function App() {
         const updated = { ...slot, keyStats: mergeKeyStats(slot.keyStats, keyStats), fiveWordsV1: { lastMs, bestMs: Math.min(record?.bestMs ?? lastMs, lastMs) } };
         saveSlot(updated);
         setSlot(updated);
+        return learnedKeys(slot.keyStats, updated.keyStats, keyStats);
       };
       return html`<${FiveWordScreen} record=${record} onFinish=${finish} onBack=${handleBattleBack} />`;
     }
